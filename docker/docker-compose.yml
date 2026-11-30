@@ -9,6 +9,7 @@ services:
     environment:
       JWT_ENABLED: "true"
       JWT_SECRET: ${ONLYOFFICE_JWT_SECRET:?Define ONLYOFFICE_JWT_SECRET en docker/.env}
+      JWT_HEADER: "Authorization"
     volumes:
       - onlyoffice_log:/var/log/onlyoffice
       - onlyoffice_data:/var/lib/onlyoffice

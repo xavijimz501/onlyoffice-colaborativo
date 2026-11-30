@@ -40,6 +40,7 @@ export default function EditDocumento() {
   const confirmedSaveRequestsRef = useRef(new Set())
   const pendingSaveRequestIdRef = useRef(null)
   const auditMaxIdRef = useRef(0)
+  const auditSignatureRef = useRef('')
   const saveAuditBaselineRef = useRef(0)
   const activeDocument = documents.find((document) => String(document.id) === String(documentId))
   const auditPageCount = Math.max(1, Math.ceil(audit.length / AUDIT_PAGE_SIZE))
@@ -138,6 +139,7 @@ export default function EditDocumento() {
           setVersions(nextVersions)
           setAudit(nextAudit)
           auditMaxIdRef.current = Math.max(0, ...nextAudit.map((entry) => Number(entry.id) || 0))
+          auditSignatureRef.current = auditSignature(nextAudit, nextVersions)
         }
       })
       .catch((cause) => { if (!cancelled) setError(cause.message) })
@@ -158,10 +160,12 @@ export default function EditDocumento() {
         ])
         if (cancelled) return
         const latestAuditId = Math.max(0, ...nextAudit.map((entry) => Number(entry.id) || 0))
+        const latestSignature = auditSignature(nextAudit, nextVersions)
         auditMaxIdRef.current = latestAuditId
-        if (latestAuditId > saveAuditBaselineRef.current) {
+        if (latestAuditId > saveAuditBaselineRef.current || latestSignature !== auditSignatureRef.current) {
           setVersions(nextVersions)
           setAudit(nextAudit)
+          auditSignatureRef.current = latestSignature
           setAuditPage(1)
           pendingSaveRequestIdRef.current = null
           setPendingSaveRequestId(null)
@@ -212,6 +216,7 @@ export default function EditDocumento() {
       setVersions(nextVersions)
       setAudit(nextAudit)
       auditMaxIdRef.current = Math.max(0, ...nextAudit.map((entry) => Number(entry.id) || 0))
+      auditSignatureRef.current = auditSignature(nextAudit, nextVersions)
     } catch { /* La conexión realtime volverá a emitir al reintentar. */ }
   }
 
@@ -254,6 +259,7 @@ export default function EditDocumento() {
     setSaving(true)
     setMessage('')
     saveAuditBaselineRef.current = auditMaxIdRef.current
+    if (!auditSignatureRef.current) auditSignatureRef.current = auditSignature(audit, versions)
     try {
       const result = await saveDocument(documentId)
       if (result.saved && result.requestId) {
@@ -384,6 +390,12 @@ export default function EditDocumento() {
       </main>
     </div>
   )
+}
+
+function auditSignature(entries, versions) {
+  const auditPart = (entries || []).map((entry) => `${entry.id}:${entry.created_at}:${entry.version_number}:${entry.action}`).join('|')
+  const versionPart = (versions || []).map((version) => `${version.version_number}:${version.created_at}:${version.source}`).join('|')
+  return `${auditPart}||${versionPart}`
 }
 
 function auditLabel(action) {
