@@ -10,6 +10,7 @@ import { createDocument, getDocumentAudit, getDocumentEditorConfig, getDocumentH
 import '../App.css'
 
 const AUDIT_PAGE_SIZE = 8
+const DOCUMENTS_PAGE_SIZE = 8
 
 function readSavedUser() {
   try { return JSON.parse(localStorage.getItem('user') || 'null') } catch { return null }
@@ -27,6 +28,7 @@ export default function EditDocumento() {
   const [uploading, setUploading] = useState(false)
   const [documentId, setDocumentId] = useState(null)
   const [documents, setDocuments] = useState([])
+  const [documentsPage, setDocumentsPage] = useState(1)
   const [versions, setVersions] = useState([])
   const [audit, setAudit] = useState([])
   const [auditPage, setAuditPage] = useState(1)
@@ -45,6 +47,8 @@ export default function EditDocumento() {
   const activeDocument = documents.find((document) => String(document.id) === String(documentId))
   const auditPageCount = Math.max(1, Math.ceil(audit.length / AUDIT_PAGE_SIZE))
   const visibleAudit = audit.slice((auditPage - 1) * AUDIT_PAGE_SIZE, auditPage * AUDIT_PAGE_SIZE)
+  const documentsPageCount = Math.max(1, Math.ceil(documents.length / DOCUMENTS_PAGE_SIZE))
+  const visibleDocuments = documents.slice((documentsPage - 1) * DOCUMENTS_PAGE_SIZE, documentsPage * DOCUMENTS_PAGE_SIZE)
   const inicial = user?.nombre?.trim().charAt(0).toUpperCase() || 'O';
 
   function resumeEditing() {
@@ -67,7 +71,12 @@ export default function EditDocumento() {
     if (!user) return undefined
     let cancelled = false
     getDocuments()
-      .then((items) => { if (!cancelled) setDocuments(items) })
+      .then((items) => {
+        if (!cancelled) {
+          setDocuments(items)
+          setDocumentsPage(1)
+        }
+      })
       .catch((cause) => { if (!cancelled) setError(cause.message) })
     return () => { cancelled = true }
   }, [user])
@@ -229,6 +238,7 @@ export default function EditDocumento() {
       const result = await createDocument(title.trim())
       const nextDocuments = await getDocuments()
       setDocuments(nextDocuments)
+      setDocumentsPage(Math.ceil(nextDocuments.length / DOCUMENTS_PAGE_SIZE) || 1)
       setDocumentId(String(result.id))
       setMessage('Documento creado. Ya puedes editarlo.')
     } catch (cause) { setError(cause.message) }
@@ -243,7 +253,9 @@ export default function EditDocumento() {
     setMessage('')
     try {
       const result = await uploadDocument(file)
-      setDocuments(await getDocuments())
+      const nextDocuments = await getDocuments()
+      setDocuments(nextDocuments)
+      setDocumentsPage(Math.ceil(nextDocuments.length / DOCUMENTS_PAGE_SIZE) || 1)
       setDocumentId(String(result.id))
       setMessage(`Se cargó “${file.name}”. Ya puedes editarlo.`)
     } catch (cause) {
@@ -337,7 +349,14 @@ export default function EditDocumento() {
                 >
                   {uploading ? 'Subiendo…' : 'Subir documento'}
                 </button>
-                {documents.length === 0 ? <p className="empty-state">No hay documentos todavía. Crea o sube uno para iniciar.</p> : <ul className="document-list">{documents.map((document) => <li key={document.id}><button className="document-list-item" onClick={() => { setMessage(''); setDocumentId(String(document.id)) }}><strong>{document.title}</strong><span>Documento {document.id} · versión {document.current_version}</span></button></li>)}</ul>}
+                {documents.length === 0 ? <p className="empty-state">No hay documentos todavía. Crea o sube uno para iniciar.</p> : <>
+                  <ul className="document-list">{visibleDocuments.map((document) => <li key={document.id}><button className="document-list-item" onClick={() => { setMessage(''); setDocumentId(String(document.id)) }}><strong>{document.title}</strong><span>Documento {document.id} · versión {document.current_version}</span></button></li>)}</ul>
+                  {documents.length > DOCUMENTS_PAGE_SIZE && <nav className="audit-pagination document-pagination" aria-label="Paginación de documentos">
+                    <button type="button" onClick={() => setDocumentsPage((page) => Math.max(1, page - 1))} disabled={documentsPage === 1}><i class="snd__icono snd-arrow--left icono--24" aria-hidden="true"></i></button>
+                    <span>Página {documentsPage} de {documentsPageCount}</span>
+                    <button type="button" onClick={() => setDocumentsPage((page) => Math.min(documentsPageCount, page + 1))} disabled={documentsPage === documentsPageCount}><i class="snd__icono snd-arrow--right icono--24" aria-hidden="true"></i></button>
+                  </nav>}
+                </>}
               </section>
             ) : (
               <>
