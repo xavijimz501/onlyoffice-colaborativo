@@ -10,7 +10,7 @@ async function findById(id) {
 
 async function listDocuments() {
   const [rows] = await pool.execute(
-    'SELECT id, title, current_version, updated_at FROM onlyoffice_documents ORDER BY updated_at DESC, id DESC',
+    'SELECT id, title, file_type, current_version, updated_at FROM onlyoffice_documents ORDER BY updated_at DESC, id DESC',
   );
   return rows;
 }

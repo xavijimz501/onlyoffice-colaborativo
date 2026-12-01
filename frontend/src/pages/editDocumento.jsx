@@ -394,45 +394,48 @@ export default function EditDocumento() {
                 ) : (
                   <>
                     <ul className="documents-grid">
-                      {visibleDocuments.map((document) => (
-                        <li key={document.id}>
-                          <button
-                            type="button"
-                            className="document-grid-item"
-                            onClick={() => {
-                              setMessage('')
-                              setDocumentId(String(document.id))
-                            }}
-                          >
-                            <div className="document-card-top">
-                              <span className="document-card-icon" aria-hidden="true">
-                                <svg viewBox="0 0 24 24">
-                                  <path
-                                    fill="currentColor"
-                                    d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm1 7V3.5L19.5 9H15zM8 13h8v1.5H8V13zm0 3h8v1.5H8V16zm0-6h5v1.5H8V10z"
-                                  />
-                                </svg>
-                              </span>
-                              <span className="document-card-version">v{document.current_version}</span>
-                            </div>
-                            <strong className="document-card-title" title={document.title}>
-                              {document.title}
-                            </strong>
-                            <div className="document-card-meta">
-                              <span>Documento {document.id}</span>
-                              {document.updated_at && (
-                                <time dateTime={document.updated_at}>
-                                  {new Date(document.updated_at).toLocaleDateString('es-MX', {
-                                    day: '2-digit',
-                                    month: 'short',
-                                    year: 'numeric',
-                                  })}
-                                </time>
-                              )}
-                            </div>
-                          </button>
-                        </li>
-                      ))}
+                      {visibleDocuments.map((document) => {
+                        const fileType = resolveFileType(document.file_type)
+                        return (
+                          <li key={document.id}>
+                            <button
+                              type="button"
+                              className="document-grid-item"
+                              onClick={() => {
+                                setMessage('')
+                                setDocumentId(String(document.id))
+                              }}
+                            >
+                              <div className="document-card-top">
+                                <span className={`document-card-icon document-card-icon--${fileType}`} aria-hidden="true">
+                                  <DocumentFileIcon fileType={fileType} />
+                                </span>
+                                <div className="document-card-badges">
+                                  <span className={`document-card-type document-card-type--${fileType}`}>
+                                    {fileType.toUpperCase()}
+                                  </span>
+                                  <span className="document-card-version">v{document.current_version}</span>
+                                </div>
+                              </div>
+                              <strong className="document-card-title" title={document.title}>
+                                {document.title}
+                              </strong>
+                              <div className="document-card-meta">
+                                <span>Documento {document.id}</span>
+                                {document.updated_at && (
+                                  <time dateTime={document.updated_at}>
+                                    {new Date(document.updated_at).toLocaleDateString('es-MX', {
+                                      day: '2-digit',
+                                      month: 'short',
+                                      year: 'numeric',
+                                    })}
+                                  </time>
+                                )}
+                              </div>
+                            </button>
+                          </li>
+                        )
+                      })}
                     </ul>
                     {filteredDocuments.length > DOCUMENTS_PAGE_SIZE && (
                       <nav className="audit-pagination document-pagination" aria-label="Paginación de documentos">
@@ -534,6 +537,43 @@ export default function EditDocumento() {
         <FooterGobMX />
       </main>
     </div>
+  )
+}
+
+function resolveFileType(fileType) {
+  const normalized = String(fileType || 'docx').toLowerCase().trim()
+  if (normalized === 'xlsx' || normalized === 'pptx' || normalized === 'docx') return normalized
+  return 'docx'
+}
+
+function DocumentFileIcon({ fileType }) {
+  if (fileType === 'xlsx') {
+    return (
+      <svg viewBox="0 0 24 24">
+        <path
+          fill="currentColor"
+          d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm-9 16H5v-4h5v4zm0-6H5V9h5v4zm0-6H5V5h5v2zm9 12h-7v-4h7v4zm0-6h-7V9h7v4zm0-6h-7V5h7v2z"
+        />
+      </svg>
+    )
+  }
+  if (fileType === 'pptx') {
+    return (
+      <svg viewBox="0 0 24 24">
+        <path
+          fill="currentColor"
+          d="M21 3H3a1 1 0 0 0-1 1v12a2 2 0 0 0 2 2h6v2H7v2h10v-2h-3v-2h6a2 2 0 0 0 2-2V4a1 1 0 0 0-1-1zm-1 13H4V5h16v11zM7 13h3V9H7v4zm4 0h6v-1.5h-6V13zm0-3h6V8.5h-6V10z"
+        />
+      </svg>
+    )
+  }
+  return (
+    <svg viewBox="0 0 24 24">
+      <path
+        fill="currentColor"
+        d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm1 7V3.5L19.5 9H15zM8 13h8v1.5H8V13zm0 3h8v1.5H8V16zm0-6h5v1.5H8V10z"
+      />
+    </svg>
   )
 }
 
