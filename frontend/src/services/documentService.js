@@ -27,8 +27,8 @@ export async function getDocumentHistoryVersion(documentId, versionNumber) {
   return apiRequest(`/api/documents/${documentId}/history/${versionNumber}`)
 }
 
-export async function createDocument(title) {
-  return apiRequest('/api/documents', { method: 'POST', body: JSON.stringify({ title }) })
+export async function createDocument(title, fileType = 'docx') {
+  return apiRequest('/api/documents', { method: 'POST', body: JSON.stringify({ title, fileType }) })
 }
 
 export async function uploadDocument(file) {

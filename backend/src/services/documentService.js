@@ -5,6 +5,7 @@ const crypto = require('node:crypto');
 const jwt = require('jsonwebtoken');
 const documentRepository = require('../repositories/documentRepository');
 const { createEditorConfig } = require('./onlyofficeService');
+const { createEmptyOfficeBuffer } = require('../utils/ooxmlTemplate');
 
 async function getEditorConfig(id, user) {
   const document = await documentRepository.findById(id);
@@ -103,16 +104,41 @@ async function getHistoryFile(id, versionNumber, kind) {
   return { stream: fs.createReadStream(absolutePath), fileType: entry.file_type || 'docx', kind };
 }
 
-async function createDocument(title, userId) {
-  const template = path.resolve(process.env.DOCUMENT_TEMPLATE_PATH || path.join(__dirname, '../../storage/documentos/demo.docx'));
+async function assertUniqueTitle(title) {
+  const existing = await documentRepository.findByTitle(title);
+  if (existing) {
+    const error = new Error(`Ya existe un documento llamado “${existing.title}”. Usa un nombre diferente.`);
+    error.code = 'DUPLICATE_DOCUMENT_TITLE';
+    throw error;
+  }
+}
+
+async function createDocument(title, userId, fileType = 'docx') {
+  const normalizedTitle = String(title || '').trim();
+  await assertUniqueTitle(normalizedTitle);
+  const normalizedType = ['docx', 'xlsx', 'pptx'].includes(fileType) ? fileType : 'docx';
   const storageRoot = path.resolve(process.env.STORAGE_DIR);
-  await fsp.access(template, fs.constants.R_OK);
   await fsp.mkdir(path.join(storageRoot, 'documents'), { recursive: true });
-  const filePath = path.join(storageRoot, 'documents', `${crypto.randomUUID()}.docx`);
+  const filePath = path.join(storageRoot, 'documents', `${crypto.randomUUID()}.${normalizedType}`);
   const editorKey = `new-${crypto.randomUUID()}`;
-  await fsp.copyFile(template, filePath);
+
+  let copiedFromTemplate = false;
+  if (normalizedType === 'docx' && process.env.DOCUMENT_TEMPLATE_PATH) {
+    const template = path.resolve(process.env.DOCUMENT_TEMPLATE_PATH);
+    try {
+      const stat = await fsp.stat(template);
+      if (stat.isFile() && stat.size > 0) {
+        await fsp.copyFile(template, filePath);
+        copiedFromTemplate = true;
+      }
+    } catch { /* Usa plantilla mínima OOXML integrada si no hay plantilla externa válida. */ }
+  }
+  if (!copiedFromTemplate) {
+    await fsp.writeFile(filePath, createEmptyOfficeBuffer(normalizedType));
+  }
+
   try {
-    return await documentRepository.createDocument({ title, filePath, editorKey, userId, fileType: 'docx' });
+    return await documentRepository.createDocument({ title: normalizedTitle, filePath, editorKey, userId, fileType: normalizedType });
   } catch (error) {
     await fsp.rm(filePath, { force: true });
     throw error;
@@ -139,6 +165,7 @@ async function uploadDocument(fileNameHeader, fileBuffer, userId) {
 
   const title = path.basename(safeName, path.extname(safeName)).trim();
   if (!title || title.length > 255) throw invalidUpload('El nombre del documento debe tener entre 1 y 255 caracteres.');
+  await assertUniqueTitle(title);
 
   const storageRoot = path.resolve(process.env.STORAGE_DIR);
   const documentsDirectory = path.join(storageRoot, 'documents');

@@ -11,6 +11,11 @@ import '../App.css'
 
 const AUDIT_PAGE_SIZE = 8
 const DOCUMENTS_PAGE_SIZE = 12
+const DOCUMENT_TYPES = [
+  { value: 'docx', label: 'DOCX', description: 'Documento de texto' },
+  { value: 'xlsx', label: 'XLSX', description: 'Hoja de cálculo' },
+  { value: 'pptx', label: 'PPTX', description: 'Presentación' },
+]
 
 function readSavedUser() {
   try { return JSON.parse(localStorage.getItem('user') || 'null') } catch { return null }
@@ -38,6 +43,10 @@ export default function EditDocumento() {
   const [pendingSaveRequestId, setPendingSaveRequestId] = useState(null)
   const [viewingHistory, setViewingHistory] = useState(false)
   const [editorSession, setEditorSession] = useState(0)
+  const [showCreateModal, setShowCreateModal] = useState(false)
+  const [newDocTitle, setNewDocTitle] = useState('')
+  const [newDocType, setNewDocType] = useState('docx')
+  const [createModalError, setCreateModalError] = useState('')
   const editorRef = useRef(null)
   const uploadInputRef = useRef(null)
   const confirmedSaveRequestsRef = useRef(new Set())
@@ -234,25 +243,68 @@ export default function EditDocumento() {
     } catch { /* La conexión realtime volverá a emitir al reintentar. */ }
   }
 
-  async function handleCreateDocument() {
-    const title = window.prompt('Nombre del documento nuevo', 'Documento colaborativo')
-    if (!title?.trim()) return
+  function handleCreateDocument() {
+    // setNewDocTitle('Documento')
+    setNewDocType('docx')
+    setCreateModalError('')
+    setShowCreateModal(true)
+  }
+
+  function handleCloseCreateModal() {
+    if (creating) return
+    setShowCreateModal(false)
+    setCreateModalError('')
+  }
+
+  async function handleCreateDocumentSubmit(event) {
+    event.preventDefault()
+    const trimmedTitle = newDocTitle.trim()
+    if (!trimmedTitle) {
+      setCreateModalError('Ingresa un nombre para el documento.')
+      return
+    }
+    if (trimmedTitle.length > 255) {
+      setCreateModalError('El nombre no puede exceder 255 caracteres.')
+      return
+    }
+    const existingDoc = documents.find(
+      (doc) => String(doc.title || '').trim().toLowerCase() === trimmedTitle.toLowerCase(),
+    )
+    if (existingDoc) {
+      setCreateModalError(`Ya existe un documento llamado “${existingDoc.title}”. Usa un nombre diferente.`)
+      return
+    }
     setCreating(true)
+    setCreateModalError('')
     setMessage('')
     try {
-      const result = await createDocument(title.trim())
+      const result = await createDocument(trimmedTitle, newDocType)
       const nextDocuments = await getDocuments()
       setDocuments(nextDocuments)
-      setDocumentsPage(Math.ceil(nextDocuments.length / DOCUMENTS_PAGE_SIZE) || 1)
+      setDocumentsPage(1)
+      setShowCreateModal(false)
       setDocumentId(String(result.id))
       setMessage('Documento creado. Ya puedes editarlo.')
-    } catch (cause) { setError(cause.message) }
-    finally { setCreating(false) }
+    } catch (cause) {
+      setCreateModalError(cause.message || 'No se pudo crear el documento.')
+    } finally {
+      setCreating(false)
+    }
   }
 
   async function handleUploadDocument(event) {
     const file = event.target.files?.[0]
     if (!file) return
+    const uploadTitle = file.name.replace(/\.[^.]+$/, '').trim()
+    const existingDoc = documents.find(
+      (doc) => String(doc.title || '').trim().toLowerCase() === uploadTitle.toLowerCase(),
+    )
+    if (existingDoc) {
+      setMessage('')
+      setError(`Ya existe un documento llamado “${existingDoc.title}”. Cambia el nombre del archivo antes de subirlo.`)
+      event.target.value = ''
+      return
+    }
     setUploading(true)
     setError('')
     setMessage('')
@@ -534,6 +586,86 @@ export default function EditDocumento() {
             )}
           </aside>
         </div>
+
+        {showCreateModal && (
+          <div className="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="create-modal-title">
+            <form className="modal-container create-doc-modal" onSubmit={handleCreateDocumentSubmit}>
+              <div className="modal-header">
+                <h3 id="create-modal-title">Nuevo documento</h3>
+                <p>Asigna un nombre y selecciona el formato del archivo a crear.</p>
+              </div>
+
+              <div className="create-doc-field">
+                <label htmlFor="new-doc-title-input">Nombre del documento</label>
+                <input
+                  id="new-doc-title-input"
+                  type="text"
+                  className="create-doc-input"
+                  value={newDocTitle}
+                  onChange={(event) => {
+                    setNewDocTitle(event.target.value)
+                    if (createModalError) setCreateModalError('')
+                  }}
+                  placeholder="Ej. Informe trimestral"
+                  maxLength={255}
+                  autoFocus
+                  disabled={creating}
+                />
+              </div>
+
+              <div className="create-doc-field">
+                <span className="create-doc-label">Tipo de documento</span>
+                <div className="create-doc-types" role="radiogroup" aria-label="Tipo de documento">
+                  {DOCUMENT_TYPES.map((item) => {
+                    const selected = newDocType === item.value
+                    return (
+                      <button
+                        key={item.value}
+                        type="button"
+                        role="radio"
+                        aria-checked={selected}
+                        className={`create-doc-type-option create-doc-type-option--${item.value}${selected ? ' is-selected' : ''}`}
+                        onClick={() => setNewDocType(item.value)}
+                        disabled={creating}
+                      >
+                        <span className={`document-card-icon document-card-icon--${item.value}`} aria-hidden="true">
+                          <DocumentFileIcon fileType={item.value} />
+                        </span>
+                        <strong>{item.label}</strong>
+                        <small>{item.description}</small>
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+
+              {createModalError && (
+                <div className="create-doc-error" role="alert">
+                  {createModalError}
+                </div>
+              )}
+
+              <div className="modal-actions">
+                <button
+                  type="button"
+                  className="modal-btn modal-btn-cancel"
+                  onClick={handleCloseCreateModal}
+                  disabled={creating}
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  className="modal-btn modal-btn-create"
+                  disabled={creating}
+                >
+                  {creating ? 'Creando…' : 'Crear documento'}
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
+
         <FooterGobMX />
       </main>
     </div>

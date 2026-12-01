@@ -39,9 +39,18 @@ async function create(req, res, next) {
   try {
     const title = typeof req.body?.title === 'string' ? req.body.title.trim() : '';
     if (!title || title.length > 255) return res.status(400).json({ error: 'El título debe tener entre 1 y 255 caracteres.' });
-    const result = await documentService.createDocument(title, req.user.idusuario);
+    const rawType = typeof req.body?.fileType === 'string' ? req.body.fileType.trim().toLowerCase() : 'docx';
+    if (!['docx', 'xlsx', 'pptx'].includes(rawType)) {
+      return res.status(400).json({ error: 'El tipo de documento debe ser docx, xlsx o pptx.' });
+    }
+    const result = await documentService.createDocument(title, req.user.idusuario, rawType);
     return res.status(201).json(result);
-  } catch (error) { return next(error); }
+  } catch (error) {
+    if (error.code === 'DUPLICATE_DOCUMENT_TITLE') {
+      return res.status(409).json({ error: error.code, message: error.message });
+    }
+    return next(error);
+  }
 }
 
 async function upload(req, res, next) {
@@ -52,6 +61,9 @@ async function upload(req, res, next) {
   } catch (error) {
     if (error.code === 'INVALID_DOCUMENT_UPLOAD') {
       return res.status(400).json({ error: error.code, message: error.message });
+    }
+    if (error.code === 'DUPLICATE_DOCUMENT_TITLE') {
+      return res.status(409).json({ error: error.code, message: error.message });
     }
     return next(error);
   }

@@ -8,6 +8,14 @@ async function findById(id) {
   return rows[0] || null;
 }
 
+async function findByTitle(title) {
+  const [rows] = await pool.execute(
+    'SELECT id, title, file_type FROM onlyoffice_documents WHERE LOWER(TRIM(title)) = LOWER(TRIM(?)) LIMIT 1',
+    [title],
+  );
+  return rows[0] || null;
+}
+
 async function listDocuments() {
   const [rows] = await pool.execute(
     'SELECT id, title, file_type, current_version, updated_at FROM onlyoffice_documents ORDER BY updated_at DESC, id DESC',
@@ -207,7 +215,7 @@ function hasHistoryData(value) {
 }
 
 module.exports = {
-  findById, findByEditorKey, listDocuments, listAudit, listVersions,
+  findById, findByTitle, findByEditorKey, listDocuments, listAudit, listVersions,
   listHistoryVersions, findHistoryVersion, findPreviousHistoryVersion, findHistoryFile,
   createDocument, recordVersion,
 };
