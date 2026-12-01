@@ -190,9 +190,22 @@ const TEMPLATES = {
       'ppt/slides/slide1.xml',
       '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
       + '<p:sld xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">'
-      + '<p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>'
+      + '<p:cSld>'
+      + '<p:spTree>'
+      + '<p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>'
       + '<p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>'
-      + '</p:spTree></p:cSld>'
+      + '<p:sp>'
+      + '<p:nvSpPr><p:cNvPr id="2" name="Título 1"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="title"/></p:nvPr></p:nvSpPr>'
+      + '<p:spPr><a:xfrm><a:off x="685800" y="2130425"/><a:ext cx="7772400" cy="1470025"/></a:xfrm></p:spPr>'
+      + '<p:txBody><a:bodyPr anchor="ctr"/><a:lstStyle/><a:p><a:pPr algn="ctr"/><a:r><a:rPr lang="es-MX" sz="4400" b="1" dirty="0"/><a:t>Haga clic para agregar título</a:t></a:r><a:endParaRPr lang="es-MX" sz="4400" b="1" dirty="0"/></a:p></p:txBody>'
+      + '</p:sp>'
+      + '<p:sp>'
+      + '<p:nvSpPr><p:cNvPr id="3" name="Subtítulo 2"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="subTitle" idx="1"/></p:nvPr></p:nvSpPr>'
+      + '<p:spPr><a:xfrm><a:off x="1371600" y="3803650"/><a:ext cx="6400800" cy="1752600"/></a:xfrm></p:spPr>'
+      + '<p:txBody><a:bodyPr anchor="ctr"/><a:lstStyle/><a:p><a:pPr algn="ctr"/><a:r><a:rPr lang="es-MX" sz="2400" dirty="0"/><a:t>Haga clic para agregar subtítulo</a:t></a:r><a:endParaRPr lang="es-MX" sz="2400" dirty="0"/></a:p></p:txBody>'
+      + '</p:sp>'
+      + '</p:spTree>'
+      + '</p:cSld>'
       + '<p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr>'
       + '</p:sld>',
     ],
@@ -204,14 +217,27 @@ const TEMPLATES = {
       + '</Relationships>',
     ],
     [
-      'ppt/slideLayouts/slideLayout1.xml',
+      'ppt/slides/slide1.xml',
       '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-      + '<p:sldLayout xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" type="blank" preserve="1">'
-      + '<p:cSld name="Blank"><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>'
+      + '<p:sld xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">'
+      + '<p:cSld>'
+      + '<p:spTree>'
+      + '<p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>'
       + '<p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>'
-      + '</p:spTree></p:cSld>'
+      + '<p:sp>'
+      + '<p:nvSpPr><p:cNvPr id="2" name="Título 1"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="title"/></p:nvPr></p:nvSpPr>'
+      + '<p:spPr><a:xfrm><a:off x="685800" y="2130425"/><a:ext cx="7772400" cy="1470025"/></a:xfrm></p:spPr>'
+      + '<p:txBody><a:bodyPr anchor="ctr"/><a:lstStyle/><a:p><a:pPr algn="ctr"/><a:r><a:rPr lang="es-MX" sz="4400" b="1" dirty="0"/><a:t>Haga clic para agregar título</a:t></a:r><a:endParaRPr lang="es-MX" sz="4400" b="1" dirty="0"/></a:p></p:txBody>'
+      + '</p:sp>'
+      + '<p:sp>'
+      + '<p:nvSpPr><p:cNvPr id="3" name="Subtítulo 2"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="subTitle" idx="1"/></p:nvPr></p:nvSpPr>'
+      + '<p:spPr><a:xfrm><a:off x="1371600" y="3803650"/><a:ext cx="6400800" cy="1752600"/></a:xfrm></p:spPr>'
+      + '<p:txBody><a:bodyPr anchor="ctr"/><a:lstStyle/><a:p><a:pPr algn="ctr"/><a:r><a:rPr lang="es-MX" sz="2400" dirty="0"/><a:t>Haga clic para agregar subtítulo</a:t></a:r><a:endParaRPr lang="es-MX" sz="2400" dirty="0"/></a:p></p:txBody>'
+      + '</p:sp>'
+      + '</p:spTree>'
+      + '</p:cSld>'
       + '<p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr>'
-      + '</p:sldLayout>',
+      + '</p:sld>',
     ],
     [
       'ppt/slideLayouts/_rels/slideLayout1.xml.rels',
