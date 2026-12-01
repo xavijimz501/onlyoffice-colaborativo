@@ -8,11 +8,21 @@ function createEditorConfig(document, user) {
       url: `${process.env.APP_PUBLIC_URL}/api/documents/${document.id}/content?accessToken=${jwt.sign(
         { scope: 'document:read', documentId: document.id }, process.env.APP_JWT_SECRET, { expiresIn: '10m' },
       )}`,
-      permissions: { edit: true, download: true },
+      permissions: { edit: true, download: true, review: true },
     },
     editorConfig: {
-      mode: 'edit', callbackUrl: `${process.env.APP_PUBLIC_URL}/api/onlyoffice/callback`,
+      mode: 'edit',
+      lang: 'es',
+      region: 'es-MX',
+      callbackUrl: `${process.env.APP_PUBLIC_URL}/api/onlyoffice/callback`,
       user: { id: String(user.id), name: user.name },
+      customization: {
+        review: {
+          reviewDisplay: 'markup',
+          trackChanges: true,
+          hoverMode: false,
+        },
+      },
     },
   };
   return { ...config, token: jwt.sign(config, process.env.ONLYOFFICE_JWT_SECRET) };

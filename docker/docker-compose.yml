@@ -15,6 +15,7 @@ services:
       - onlyoffice_data:/var/lib/onlyoffice
       - onlyoffice_lib:/var/www/onlyoffice/Data
       - onlyoffice_db:/var/lib/postgresql
+      - ./plugins/accept-changes:/var/www/onlyoffice/documentserver/sdkjs-plugins/accept-changes
 
 volumes:
   onlyoffice_log:

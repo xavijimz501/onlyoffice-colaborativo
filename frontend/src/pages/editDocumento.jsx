@@ -54,6 +54,9 @@ export default function EditDocumento() {
   const auditMaxIdRef = useRef(0)
   const auditSignatureRef = useRef('')
   const saveAuditBaselineRef = useRef(0)
+  const pluginWindowRef = useRef(null)
+  const pluginOriginRef = useRef('*')
+  const pendingAcceptChangesRef = useRef(new Map())
   const activeDocument = documents.find((document) => String(document.id) === String(documentId))
   const auditPageCount = Math.max(1, Math.ceil(audit.length / AUDIT_PAGE_SIZE))
   const visibleAudit = audit.slice((auditPage - 1) * AUDIT_PAGE_SIZE, auditPage * AUDIT_PAGE_SIZE)
@@ -144,10 +147,38 @@ export default function EditDocumento() {
     initializeEditor()
     return () => {
       cancelled = true
+      pluginWindowRef.current = null
       try { editor?.destroyEditor() } catch { /* noop */ }
       if (editorRef.current === editor) editorRef.current = null
     }
   }, [documentId, user, editorSession])
+
+  useEffect(() => {
+    const pendingAccepts = pendingAcceptChangesRef.current
+    const handlePluginMessage = (event) => {
+      const data = event?.data
+      if (!data || typeof data !== 'object') return
+      if (data.type === 'onlyoffice-plugin:ready' && event.source) {
+        pluginWindowRef.current = event.source
+        pluginOriginRef.current = event.origin && event.origin !== 'null' ? event.origin : '*'
+        return
+      }
+      if (data.type === 'onlyoffice-plugin:changes-accepted' && data.requestId) {
+        const resolver = pendingAccepts.get(data.requestId)
+        if (resolver) {
+          pendingAccepts.delete(data.requestId)
+          resolver(data)
+        }
+      }
+    }
+
+    window.addEventListener('message', handlePluginMessage)
+    return () => {
+      window.removeEventListener('message', handlePluginMessage)
+      for (const resolver of pendingAccepts.values()) resolver({ ok: false })
+      pendingAccepts.clear()
+    }
+  }, [])
 
   useEffect(() => {
     setAuditPage(1)
@@ -323,6 +354,37 @@ export default function EditDocumento() {
     }
   }
 
+  async function acceptAllChangesInEditor() {
+    const targetWindow = pluginWindowRef.current
+    if (!targetWindow) return
+    if (activeDocument?.file_type && activeDocument.file_type !== 'docx') return
+
+    const requestId = `${Date.now()}-${Math.random().toString(36).slice(2)}`
+    await new Promise((resolve) => {
+      const timer = window.setTimeout(() => {
+        pendingAcceptChangesRef.current.delete(requestId)
+        resolve({ ok: false, timeout: true })
+      }, 2500)
+
+      pendingAcceptChangesRef.current.set(requestId, (result) => {
+        window.clearTimeout(timer)
+        resolve(result)
+      })
+
+      try {
+        targetWindow.postMessage(
+          { type: 'onlyoffice-plugin:accept-all-changes', requestId },
+          pluginOriginRef.current || '*',
+        )
+      } catch {
+        window.clearTimeout(timer)
+        pendingAcceptChangesRef.current.delete(requestId)
+        resolve({ ok: false })
+      }
+    })
+    await new Promise((resolve) => window.setTimeout(resolve, 150))
+  }
+
   async function handleSave() {
     if (!documentId) return
     setSaving(true)
@@ -330,6 +392,7 @@ export default function EditDocumento() {
     saveAuditBaselineRef.current = auditMaxIdRef.current
     if (!auditSignatureRef.current) auditSignatureRef.current = auditSignature(audit, versions)
     try {
+      await acceptAllChangesInEditor()
       const result = await saveDocument(documentId)
       if (result.saved && result.requestId) {
         pendingSaveRequestIdRef.current = result.requestId

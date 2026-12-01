@@ -1,0 +1,17 @@
+{
+  "name": "AcceptChangesOnSave",
+  "guid": "asc.{8f4c2a1b-9d3e-4b7a-a123-7e6f5c4d3b2a}",
+  "version": "1.0.0",
+  "variations": [
+    {
+      "description": "Acepta todos los cambios de revisión antes de guardar una versión.",
+      "url": "index.html",
+      "type": "background",
+      "isSystem": true,
+      "isVisual": false,
+      "initDataType": "none",
+      "initData": "",
+      "EditorsSupport": ["word"]
+    }
+  ]
+}
