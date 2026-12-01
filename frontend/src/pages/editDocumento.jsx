@@ -10,7 +10,7 @@ import { createDocument, getDocumentAudit, getDocumentEditorConfig, getDocumentH
 import '../App.css'
 
 const AUDIT_PAGE_SIZE = 8
-const DOCUMENTS_PAGE_SIZE = 8
+const DOCUMENTS_PAGE_SIZE = 12
 
 function readSavedUser() {
   try { return JSON.parse(localStorage.getItem('user') || 'null') } catch { return null }
@@ -28,6 +28,7 @@ export default function EditDocumento() {
   const [uploading, setUploading] = useState(false)
   const [documentId, setDocumentId] = useState(null)
   const [documents, setDocuments] = useState([])
+  const [documentSearch, setDocumentSearch] = useState('')
   const [documentsPage, setDocumentsPage] = useState(1)
   const [versions, setVersions] = useState([])
   const [audit, setAudit] = useState([])
@@ -47,8 +48,13 @@ export default function EditDocumento() {
   const activeDocument = documents.find((document) => String(document.id) === String(documentId))
   const auditPageCount = Math.max(1, Math.ceil(audit.length / AUDIT_PAGE_SIZE))
   const visibleAudit = audit.slice((auditPage - 1) * AUDIT_PAGE_SIZE, auditPage * AUDIT_PAGE_SIZE)
-  const documentsPageCount = Math.max(1, Math.ceil(documents.length / DOCUMENTS_PAGE_SIZE))
-  const visibleDocuments = documents.slice((documentsPage - 1) * DOCUMENTS_PAGE_SIZE, documentsPage * DOCUMENTS_PAGE_SIZE)
+  const normalizedSearch = normalizeSearchText(documentSearch)
+  const filteredDocuments = normalizedSearch
+    ? documents.filter((document) => normalizeSearchText(document.title).includes(normalizedSearch))
+    : documents
+  const documentsPageCount = Math.max(1, Math.ceil(filteredDocuments.length / DOCUMENTS_PAGE_SIZE))
+  const currentDocumentsPage = Math.min(documentsPage, documentsPageCount)
+  const visibleDocuments = filteredDocuments.slice((currentDocumentsPage - 1) * DOCUMENTS_PAGE_SIZE, currentDocumentsPage * DOCUMENTS_PAGE_SIZE)
   const inicial = user?.nombre?.trim().charAt(0).toUpperCase() || 'O';
 
   function resumeEditing() {
@@ -68,18 +74,17 @@ export default function EditDocumento() {
   }, [token, navigate])
 
   useEffect(() => {
-    if (!user) return undefined
+    if (!user || documentId) return undefined
     let cancelled = false
     getDocuments()
       .then((items) => {
         if (!cancelled) {
           setDocuments(items)
-          setDocumentsPage(1)
         }
       })
       .catch((cause) => { if (!cancelled) setError(cause.message) })
     return () => { cancelled = true }
-  }, [user])
+  }, [user, documentId])
 
   useEffect(() => {
     let editor
@@ -130,7 +135,7 @@ export default function EditDocumento() {
     initializeEditor()
     return () => {
       cancelled = true
-      editor?.destroyEditor()
+      try { editor?.destroyEditor() } catch { /* noop */ }
       if (editorRef.current === editor) editorRef.current = null
     }
   }, [documentId, user, editorSession])
@@ -314,24 +319,152 @@ export default function EditDocumento() {
       <HeaderGobMX />
       <NavbarGobMX />
       <main className="app-shell" id="mainContent">
-        {/* <header className="topbar"
-          <div className="brand-mark">O</div>
-          <div className="brand-copy"><strong>{activeDocument?.title || 'Editor colaborativo'}</strong><span>{user.nombre} · {user.correo}</span></div>
-          {documentId && <button className="toolbar-button primary" onClick={handleSave} disabled={saving || !editorReady}>{saving ? 'Guardando…' : 'Guardar'}</button>}
-        </header> */}
 
         {error && <div className="error-banner" role="alert">{error}</div>}
         {message && <div className="info-banner" role="status">{message}</div>}
 
         <div className="editor-layout">
           <section className="editor-frame" aria-label="Editor de documentos">
-            {documentId ? <div id="onlyoffice-editor" /> : <div className="editor-empty">Selecciona un documento en el panel para comenzar.</div>}
+            {documentId ? (
+              <div key={`editor-${documentId}`} className="onlyoffice-editor-shell">
+                <div id="onlyoffice-editor" />
+              </div>
+            ) : (
+              <div key="documents-browser" className="documents-browser">
+                <div className="documents-browser-header">
+                  <h2>
+                    Documentos disponibles{' '}
+                    <span className="count-badge">
+                      {normalizedSearch ? `${filteredDocuments.length} / ${documents.length}` : documents.length}
+                    </span>
+                  </h2>
+                  <div className="documents-search-box">
+                    <svg className="documents-search-icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <path
+                        fill="currentColor"
+                        d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"
+                      />
+                    </svg>
+                    <input
+                      type="search"
+                      className="documents-search-input"
+                      value={documentSearch}
+                      onChange={(event) => {
+                        setDocumentSearch(event.target.value)
+                        setDocumentsPage(1)
+                      }}
+                      placeholder="Buscar archivo por nombre…"
+                      aria-label="Buscar archivo por nombre"
+                    />
+                    {documentSearch && (
+                      <button
+                        type="button"
+                        className="documents-search-clear"
+                        onClick={() => {
+                          setDocumentSearch('')
+                          setDocumentsPage(1)
+                        }}
+                        aria-label="Limpiar búsqueda"
+                      >
+                        ×
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {documents.length === 0 ? (
+                  <div className="editor-empty documents-empty-state">
+                    No hay documentos todavía. Crea o sube uno en el panel derecho para iniciar.
+                  </div>
+                ) : filteredDocuments.length === 0 ? (
+                  <div className="editor-empty documents-empty-state">
+                    <p>No se encontraron documentos con “{documentSearch}”.</p>
+                    <button
+                      type="button"
+                      className="toolbar-button"
+                      onClick={() => {
+                        setDocumentSearch('')
+                        setDocumentsPage(1)
+                      }}
+                    >
+                      Mostrar todos los documentos
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    <ul className="documents-grid">
+                      {visibleDocuments.map((document) => (
+                        <li key={document.id}>
+                          <button
+                            type="button"
+                            className="document-grid-item"
+                            onClick={() => {
+                              setMessage('')
+                              setDocumentId(String(document.id))
+                            }}
+                          >
+                            <div className="document-card-top">
+                              <span className="document-card-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24">
+                                  <path
+                                    fill="currentColor"
+                                    d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm1 7V3.5L19.5 9H15zM8 13h8v1.5H8V13zm0 3h8v1.5H8V16zm0-6h5v1.5H8V10z"
+                                  />
+                                </svg>
+                              </span>
+                              <span className="document-card-version">v{document.current_version}</span>
+                            </div>
+                            <strong className="document-card-title" title={document.title}>
+                              {document.title}
+                            </strong>
+                            <div className="document-card-meta">
+                              <span>Documento {document.id}</span>
+                              {document.updated_at && (
+                                <time dateTime={document.updated_at}>
+                                  {new Date(document.updated_at).toLocaleDateString('es-MX', {
+                                    day: '2-digit',
+                                    month: 'short',
+                                    year: 'numeric',
+                                  })}
+                                </time>
+                              )}
+                            </div>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                    {filteredDocuments.length > DOCUMENTS_PAGE_SIZE && (
+                      <nav className="audit-pagination document-pagination" aria-label="Paginación de documentos">
+                        <button
+                          type="button"
+                          onClick={() => setDocumentsPage((page) => Math.max(1, page - 1))}
+                          disabled={currentDocumentsPage === 1}
+                        >
+                          <i className="snd__icono snd-arrow--left icono--24" aria-hidden="true"></i>
+                        </button>
+                        <span>Página {currentDocumentsPage} de {documentsPageCount} · {filteredDocuments.length} documentos</span>
+                        <button
+                          type="button"
+                          onClick={() => setDocumentsPage((page) => Math.min(documentsPageCount, page + 1))}
+                          disabled={currentDocumentsPage === documentsPageCount}
+                        >
+                          <i className="snd__icono snd-arrow--right icono--24" aria-hidden="true"></i>
+                        </button>
+                      </nav>
+                    )}
+                  </>
+                )}
+              </div>
+            )}
           </section>
 
           <aside className="collaboration-sidebar" aria-label="Documentos y colaboración">
             {!documentId ? (
               <section className="sidebar-section document-list-section">
-                <h2>Documentos disponibles <span className="count-badge">{documents.length}</span></h2>
+                <h2>Acciones</h2>
+                <p className="empty-state sidebar-hint">
+                  Selecciona un archivo en la cuadrícula para editarlo, o crea o sube un documento nuevo.
+                </p>
                 <button className="toolbar-button primary new-document-button" onClick={handleCreateDocument} disabled={creating}>{creating ? 'Creando…' : 'Nuevo documento'}</button>
                 <input
                   ref={uploadInputRef}
@@ -349,14 +482,6 @@ export default function EditDocumento() {
                 >
                   {uploading ? 'Subiendo…' : 'Subir documento'}
                 </button>
-                {documents.length === 0 ? <p className="empty-state">No hay documentos todavía. Crea o sube uno para iniciar.</p> : <>
-                  <ul className="document-list">{visibleDocuments.map((document) => <li key={document.id}><button className="document-list-item" onClick={() => { setMessage(''); setDocumentId(String(document.id)) }}><strong>{document.title}</strong><span>Documento {document.id} · versión {document.current_version}</span></button></li>)}</ul>
-                  {documents.length > DOCUMENTS_PAGE_SIZE && <nav className="audit-pagination document-pagination" aria-label="Paginación de documentos">
-                    <button type="button" onClick={() => setDocumentsPage((page) => Math.max(1, page - 1))} disabled={documentsPage === 1}><i class="snd__icono snd-arrow--left icono--24" aria-hidden="true"></i></button>
-                    <span>Página {documentsPage} de {documentsPageCount}</span>
-                    <button type="button" onClick={() => setDocumentsPage((page) => Math.min(documentsPageCount, page + 1))} disabled={documentsPage === documentsPageCount}><i class="snd__icono snd-arrow--right icono--24" aria-hidden="true"></i></button>
-                  </nav>}
-                </>}
               </section>
             ) : (
               <>
@@ -399,7 +524,7 @@ export default function EditDocumento() {
                       <button type="button" onClick={() => setAuditPage((page) => Math.min(auditPageCount, page + 1))} disabled={auditPage === auditPageCount}><i class="snd__icono snd-arrow--right icono--24" aria-hidden="true"></i></button>
                     </nav>}
                   </>}
-                  <details className="versions-panel"><summary>Versiones ({versions.length})</summary><ol>{versions.map((version) => <li key={version.version_number}><strong>v{version.version_number}</strong><span>{version.source === 'initial' ? 'Inicial' : version.source === 'close' ? 'Al cerrar' : 'Guardado'}</span><time>{new Date(version.created_at).toLocaleString('es-MX')}</time></li>)}</ol></details>
+                  {/* <details className="versions-panel"><summary>Versiones ({versions.length})</summary><ol>{versions.map((version) => <li key={version.version_number}><strong>v{version.version_number}</strong><span>{version.source === 'initial' ? 'Inicial' : version.source === 'close' ? 'Al cerrar' : 'Guardado'}</span><time>{new Date(version.created_at).toLocaleString('es-MX')}</time></li>)}</ol></details> */}
                 </section>
               </>
             )}
@@ -409,6 +534,14 @@ export default function EditDocumento() {
       </main>
     </div>
   )
+}
+
+function normalizeSearchText(value) {
+  return String(value || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim()
 }
 
 function auditSignature(entries, versions) {
