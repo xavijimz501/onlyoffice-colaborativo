@@ -346,7 +346,8 @@ export default function EditDocumento() {
                       />
                     </svg>
                     <input
-                      type="search"
+                      type="text"
+                      role="searchbox"
                       className="documents-search-input"
                       value={documentSearch}
                       onChange={(event) => {

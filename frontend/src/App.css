@@ -759,6 +759,14 @@
     box-shadow: 0 0 0 3px rgba(49, 87, 213, 0.12);
 }
 
+.documents-search-input::-webkit-search-decoration,
+.documents-search-input::-webkit-search-cancel-button,
+.documents-search-input::-webkit-search-results-button,
+.documents-search-input::-webkit-search-results-decoration {
+    -webkit-appearance: none;
+    display: none;
+}
+
 .documents-search-clear {
     position: absolute;
     right: 8px;
