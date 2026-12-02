@@ -120,7 +120,7 @@ const TEMPLATES = {
       'word/document.xml',
       '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
       + '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
-      + '<w:body><w:p/><w:sectPr/></w:body>'
+      + '<w:body><w:p><w:pPr><w:rPr><w:lang w:val="es-ES" w:eastAsia="es-ES" w:bidi="es-ES"/></w:rPr></w:pPr></w:p><w:sectPr/></w:body>'
       + '</w:document>',
     ],
   ],

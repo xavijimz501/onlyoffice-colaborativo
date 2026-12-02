@@ -12,15 +12,16 @@ function createEditorConfig(document, user) {
     },
     editorConfig: {
       mode: 'edit',
-      lang: 'es',
-      region: 'es-MX',
+      // Español (España), alfabetización internacional.
+      lang: 'es-ES',
+      region: 'es-ES',
       callbackUrl: `${process.env.APP_PUBLIC_URL}/api/onlyoffice/callback`,
       user: { id: String(user.id), name: user.name },
       customization: {
         review: {
           reviewDisplay: 'markup',
           trackChanges: true,
-          hoverMode: false,
+          hoverMode: true,
         },
       },
     },
