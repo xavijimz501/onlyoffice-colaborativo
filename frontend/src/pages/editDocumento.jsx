@@ -4,6 +4,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import HeaderGobMX from '../components/HeaderGobMx'
 import NavbarGobMX from '../components/navbar'
 import FooterGobMX from '../components/footer'
+import buenGobiernoLogo from '../assets/Buen_gobierno_colores.svg'
 import { SOCKET_PATH, SOCKET_URL } from '../services/api'
 import { getCurrentUser } from '../services/authService'
 import { createDocument, getDocumentAudit, getDocumentEditorConfig, getDocumentHistory, getDocumentHistoryVersion, getDocuments, getDocumentVersions, saveDocument, uploadDocument } from '../services/documentService'
@@ -32,6 +33,7 @@ export default function EditDocumento() {
   const [creating, setCreating] = useState(false)
   const [uploading, setUploading] = useState(false)
   const [documentId, setDocumentId] = useState(null)
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
   const [documents, setDocuments] = useState([])
   const [documentSearch, setDocumentSearch] = useState('')
   const [documentsPage, setDocumentsPage] = useState(1)
@@ -71,8 +73,29 @@ export default function EditDocumento() {
 
   function resumeEditing() {
     setViewingHistory(false)
+    setSidebarCollapsed(true)
     setEditorSession((session) => session + 1)
   }
+
+  function handleCollapseSidebar() {
+    if (viewingHistory) {
+      resumeEditing()
+      return
+    }
+    setSidebarCollapsed(true)
+  }
+
+  function handleReturnToDocuments() {
+    setDocumentId(null)
+    setSidebarCollapsed(false)
+    setMessage('')
+  }
+
+  useEffect(() => {
+    // El panel se colapsa automáticamente al entrar al editor y permanece
+    // visible en la vista inicial de documentos.
+    setSidebarCollapsed(Boolean(documentId))
+  }, [documentId])
 
   useEffect(() => {
     let active = true
@@ -438,12 +461,49 @@ export default function EditDocumento() {
         {error && <div className="error-banner" role="alert">{error}</div>}
         {message && <div className="info-banner" role="status">{message}</div>}
 
-        <div className="editor-layout">
+        <div className={`editor-layout${sidebarCollapsed ? ' editor-layout--sidebar-collapsed' : ''}`}>
           <section className="editor-frame" aria-label="Editor de documentos">
             {documentId ? (
-              <div key={`editor-${documentId}`} className="onlyoffice-editor-shell">
-                <div id="onlyoffice-editor" />
-              </div>
+              <>
+                {sidebarCollapsed && (
+                  <aside className="editor-collapsed-toolbar" aria-label="Acciones del editor">
+                    <button
+                      type="button"
+                      className="editor-collapsed-action editor-collapsed-action--save"
+                      onClick={viewingHistory ? resumeEditing : handleSave}
+                      disabled={viewingHistory ? !editorReady : saving || !editorReady || Boolean(pendingSaveRequestId)}
+                      title={viewingHistory ? 'Seguir editando' : 'Guardar'}
+                    >
+                      <i className={`snd__icono ${viewingHistory ? 'snd-snd-document-edit' : 'snd-save'} icono--24`} aria-hidden="true"></i>
+                      <span>{viewingHistory ? 'Seguir editando' : 'Guardar'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="editor-collapsed-action"
+                      onClick={handleReturnToDocuments}
+                      title="Regresar a documentos"
+                    >
+                      <i className="snd__icono snd-return icono--24" aria-hidden="true"></i>
+                      <span>Regresar</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="sidebar-toggle sidebar-toggle--expand"
+                      onClick={() => setSidebarCollapsed(false)}
+                      aria-label="Mostrar panel de colaboración"
+                      title="Mostrar panel de colaboración"
+                    >
+                      <i className="snd__icono snd-folder--details icono--24" aria-hidden="true"></i>
+                    </button>
+                  </aside>
+                )}
+                <div key={`editor-${documentId}`} className="onlyoffice-editor-shell">
+                  <div className="editor-frame-brand" aria-label="Gobierno de México">
+                    <img src={buenGobiernoLogo} alt="Buen Gobierno" />
+                  </div>
+                  <div id="onlyoffice-editor" />
+                </div>
+              </>
             ) : (
               <div key="documents-browser" className="documents-browser">
                 <div className="documents-browser-header">
@@ -577,7 +637,18 @@ export default function EditDocumento() {
             )}
           </section>
 
-          <aside className="collaboration-sidebar" aria-label="Documentos y colaboración">
+          <aside className={`collaboration-sidebar${documentId ? ' collaboration-sidebar--editing' : ''}${sidebarCollapsed ? ' collaboration-sidebar--collapsed' : ''}`} aria-label="Documentos y colaboración">
+            {documentId && !sidebarCollapsed && (
+              <button
+                type="button"
+                className="sidebar-toggle sidebar-toggle--collapse"
+                onClick={handleCollapseSidebar}
+                aria-label="Ocultar panel de colaboración"
+                title="Ocultar panel de colaboración"
+              >
+                <i className="snd__icono snd-close icono--24" aria-hidden="true"></i>
+              </button>
+            )}
             {!documentId ? (
               <section className="sidebar-section document-list-section">
                 <h2>Acciones</h2>
@@ -619,22 +690,26 @@ export default function EditDocumento() {
                       onClick={viewingHistory ? resumeEditing : handleSave}
                       disabled={viewingHistory ? !editorReady : saving || !editorReady || Boolean(pendingSaveRequestId)}
                     >
-                      {viewingHistory ? 'Seguir editando' : saving ? 'Guardando…' : pendingSaveRequestId ? 'Confirmando…' : 'Guardar'}
+                      <i className={`snd__icono ${viewingHistory ? 'snd-snd-document-edit' : 'snd-save'} icono--24`} aria-hidden="true"></i>
+                      <span>{viewingHistory ? 'Seguir editando' : saving ? 'Guardando…' : pendingSaveRequestId ? 'Confirmando…' : 'Guardar'}</span>
                     </button>
                   )}
                 </div>
 
-                <button className="back-to-documents" onClick={() => { setDocumentId(null); setMessage('') }}>← Cerrar editor</button>
+                <button className="back-to-documents" onClick={handleReturnToDocuments}>
+                  <i className="snd__icono snd-return icono--24" aria-hidden="true"></i>
+                  <span>Regresar</span>
+                </button>
                 <section className="sidebar-section">
-                  <h2>Usuarios en línea <span className="count-badge">{onlineUsers.length}</span></h2>
+                  <h2><i className="snd__icono snd-user--online icono--24" aria-hidden="true"></i><span>Usuarios en línea</span> <span className="count-badge">{onlineUsers.length}</span></h2>
                   {onlineUsers.length === 0 ? <p className="empty-state">Conectando al documento…</p> : <ul className="online-list">{onlineUsers.map((onlineUser) => <li key={onlineUser.idusuario}><span className="presence-dot" />{onlineUser.nombre}{String(onlineUser.idusuario) === String(user.idusuario) && <small> (tú)</small>}</li>)}</ul>}
                 </section>
                 <section className="sidebar-section audit-section">
-                  <h2>Historico</h2>
+                  <h2><i className="snd__icono snd-document--view icono--24" aria-hidden="true"></i><span>Historico</span></h2>
                   {audit.length === 0 ? <p className="empty-state">Aún no hay modificaciones registradas.</p> : <>
                     <ol className="audit-list">{visibleAudit.map((entry) => <li key={entry.id}>
                       <strong>{entry.nombre}</strong><span>{auditLabel(entry.action)}</span><time dateTime={entry.created_at}>{new Date(entry.created_at).toLocaleString('es-MX', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', fractionalSecondDigits: 3 })}</time>
-                      {entry.version_number && entry.source !== 'initial' && <button className="history-change-button" onClick={() => handleShowChanges(entry)}>{entry.history_version ? 'Ver cambios en el documento' : 'Ver versión guardada'}</button>}
+                      {entry.version_number && entry.source !== 'initial' && <button className="history-change-button" onClick={() => handleShowChanges(entry)}><i className="snd__icono snd-document--view icono--24" aria-hidden="true"></i><span>{entry.history_version ? 'Ver cambios en el documento' : 'Ver versión guardada'}</span></button>}
                       {entry.version_number && entry.source !== 'initial' && !entry.history_version && <small className="history-pending">No hay datos de diferencias para resaltar en esta versión.</small>}
                     </li>)}</ol>
                     {audit.length > AUDIT_PAGE_SIZE && <nav className="audit-pagination" aria-label="Paginación del historial">

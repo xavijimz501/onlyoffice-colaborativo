@@ -22,11 +22,29 @@
     }
   }
 
-  window.Asc.plugin.init = function () {
+  function signalReady() {
     notifyTop({
       type: 'onlyoffice-plugin:ready',
       guid: window.Asc.plugin.info ? window.Asc.plugin.info.guid : 'accept-changes',
     });
+  }
+
+  window.Asc.plugin.init = function () {
+    try {
+      window.Asc.plugin.callCommand(
+        function () {
+          var oDocument = Api.GetDocument();
+          if (oDocument && typeof oDocument.SetTrackRevisions === 'function') {
+            oDocument.SetTrackRevisions(true);
+          }
+        },
+        false,
+        true,
+        signalReady,
+      );
+    } catch {
+      signalReady();
+    }
   };
 
   window.Asc.plugin.button = function () {};
@@ -42,6 +60,9 @@
           var oDocument = Api.GetDocument();
           if (oDocument && typeof oDocument.AcceptAllRevisionChanges === 'function') {
             oDocument.AcceptAllRevisionChanges();
+          }
+          if (oDocument && typeof oDocument.SetTrackRevisions === 'function') {
+            oDocument.SetTrackRevisions(true);
           }
         },
         false,

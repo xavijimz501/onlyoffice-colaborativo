@@ -21,7 +21,8 @@ function createEditorConfig(document, user) {
         review: {
           reviewDisplay: 'markup',
           trackChanges: true,
-          hoverMode: true,
+          // Revisiones y globos = false, solo revisiones = true
+          hoverMode: false,
         },
       },
     },
