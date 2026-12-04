@@ -458,6 +458,16 @@ export default function EditDocumento() {
       <NavbarGobMX />
       <main className="app-shell" id="mainContent">
 
+        {documentId && (
+          <button
+            type="button"
+            className="btn-regresar editor-collapsed-action"
+            onClick={handleReturnToDocuments}
+          >
+            <i className="snd__icono snd-return icono--24" aria-hidden="true"></i> Regresar
+          </button>
+        )}
+
         {error && <div className="error-banner" role="alert">{error}</div>}
         {message && <div className="info-banner" role="status">{message}</div>}
 
@@ -477,7 +487,7 @@ export default function EditDocumento() {
                       <i className={`snd__icono ${viewingHistory ? 'snd-snd-document-edit' : 'snd-save'} icono--24`} aria-hidden="true"></i>
                       <span>{viewingHistory ? 'Seguir editando' : 'Guardar'}</span>
                     </button>
-                    <button
+                    {/* <button
                       type="button"
                       className="editor-collapsed-action"
                       onClick={handleReturnToDocuments}
@@ -485,7 +495,7 @@ export default function EditDocumento() {
                     >
                       <i className="snd__icono snd-return icono--24" aria-hidden="true"></i>
                       <span>Regresar</span>
-                    </button>
+                    </button> */}
                     <button
                       type="button"
                       className="sidebar-toggle sidebar-toggle--expand"
@@ -499,8 +509,9 @@ export default function EditDocumento() {
                 )}
                 <div key={`editor-${documentId}`} className="onlyoffice-editor-shell">
                   <div className="editor-frame-brand" aria-label="Gobierno de México">
-                    <img src={buenGobiernoLogo} alt="Buen Gobierno" />
+                    {/* <img src={buenGobiernoLogo} alt="Buen Gobierno" /> */}
                   </div>
+                  <div className='parche-about'></div>
                   <div id="onlyoffice-editor" />
                 </div>
               </>
@@ -696,10 +707,10 @@ export default function EditDocumento() {
                   )}
                 </div>
 
-                <button className="back-to-documents" onClick={handleReturnToDocuments}>
+                {/* <button className="back-to-documents" onClick={handleReturnToDocuments}>
                   <i className="snd__icono snd-return icono--24" aria-hidden="true"></i>
                   <span>Regresar</span>
-                </button>
+                </button> */}
                 <section className="sidebar-section">
                   <h2><i className="snd__icono snd-user--online icono--24" aria-hidden="true"></i><span>Usuarios en línea</span> <span className="count-badge">{onlineUsers.length}</span></h2>
                   {onlineUsers.length === 0 ? <p className="empty-state">Conectando al documento…</p> : <ul className="online-list">{onlineUsers.map((onlineUser) => <li key={onlineUser.idusuario}><span className="presence-dot" />{onlineUser.nombre}{String(onlineUser.idusuario) === String(user.idusuario) && <small> (tú)</small>}</li>)}</ul>}
