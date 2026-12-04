@@ -917,6 +917,11 @@
     height: 40px;
     object-fit: contain;
     margin-right: 1rem;
+    transform: translateY(5px);
+}
+
+.session-button {
+    transform: translateY(6px);
 }
 
 .container {
