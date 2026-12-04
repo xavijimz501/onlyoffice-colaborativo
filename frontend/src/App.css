@@ -588,12 +588,86 @@
 }
 
 .login-form input {
+    width: 100%;
     padding: 11px 12px;
     border: 1px solid #cfd6e1;
     border-radius: 7px;
+    font-size: 14px;
+    color: #182230;
+    background: #fff;
+    box-sizing: border-box;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-.login-form button {
+.login-form input:focus {
+    outline: none;
+    border-color: #3157d5;
+    box-shadow: 0 0 0 3px rgba(49, 87, 213, 0.14);
+}
+
+.password-input-wrapper {
+    display: flex;
+    align-items: stretch;
+    border: 1px solid #cfd6e1;
+    border-radius: 7px;
+    background: #fff;
+    overflow: hidden;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.password-input-wrapper:focus-within {
+    border-color: #3157d5;
+    box-shadow: 0 0 0 3px rgba(49, 87, 213, 0.14);
+}
+
+.password-input-wrapper input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+}
+
+.password-input-wrapper input:focus {
+    outline: none;
+    box-shadow: none;
+}
+
+.login-form .password-visibility-button {
+    margin-top: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 42px;
+    padding: 0 10px;
+    border: 0;
+    border-left: 1px solid #e6eaf1;
+    border-radius: 0;
+    background: transparent;
+    color: #64748b;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.password-visibility-button svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
+}
+
+.login-form .password-visibility-button:hover,
+.login-form .password-visibility-button:focus-visible {
+    background: #f4f6fa;
+    color: #3157d5;
+    outline: none;
+}
+
+.login-form button[type="submit"] {
     margin-top: 12px;
     padding: 11px;
     border: 0;
@@ -604,7 +678,7 @@
     cursor: pointer;
 }
 
-.login-form button:disabled {
+.login-form button[type="submit"]:disabled {
     opacity: .65;
 }
 
