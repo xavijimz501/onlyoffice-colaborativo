@@ -4,7 +4,6 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import HeaderGobMX from '../components/HeaderGobMx'
 import NavbarGobMX from '../components/navbar'
 import FooterGobMX from '../components/footer'
-import buenGobiernoLogo from '../assets/Buen_gobierno_colores.svg'
 import { SOCKET_PATH, SOCKET_URL } from '../services/api'
 import { getCurrentUser } from '../services/authService'
 import { createDocument, getDocumentAudit, getDocumentEditorConfig, getDocumentHistory, getDocumentHistoryVersion, getDocuments, getDocumentVersions, saveDocument, uploadDocument } from '../services/documentService'
@@ -390,11 +389,13 @@ export default function EditDocumento() {
 
   async function acceptAllChangesInEditor() {
     const targetWindow = pluginWindowRef.current
-    if (!targetWindow) return
-    if (activeDocument?.file_type && activeDocument.file_type !== 'docx') return
+    if (!targetWindow) return { accepted: false, reason: 'plugin-not-ready' }
+    if (activeDocument?.file_type && activeDocument.file_type !== 'docx') {
+      return { accepted: false, reason: 'unsupported-file-type' }
+    }
 
     const requestId = `${Date.now()}-${Math.random().toString(36).slice(2)}`
-    await new Promise((resolve) => {
+    const result = await new Promise((resolve) => {
       const timer = window.setTimeout(() => {
         pendingAcceptChangesRef.current.delete(requestId)
         resolve({ ok: false, timeout: true })
@@ -417,6 +418,7 @@ export default function EditDocumento() {
       }
     })
     await new Promise((resolve) => window.setTimeout(resolve, 150))
+    return result
   }
 
   async function handleSave() {
@@ -426,7 +428,13 @@ export default function EditDocumento() {
     saveAuditBaselineRef.current = auditMaxIdRef.current
     if (!auditSignatureRef.current) auditSignatureRef.current = auditSignature(audit, versions)
     try {
-      await acceptAllChangesInEditor()
+      setMessage('Aceptando todos los cambios…')
+      const acceptResult = await acceptAllChangesInEditor()
+      if (acceptResult?.accepted === false && acceptResult.reason === 'plugin-not-ready') {
+        setMessage('Guardando los cambios…')
+      }
+
+      // El guardado se solicita únicamente después de terminar la aceptación.
       const result = await saveDocument(documentId)
       if (result.saved && result.requestId) {
         pendingSaveRequestIdRef.current = result.requestId
