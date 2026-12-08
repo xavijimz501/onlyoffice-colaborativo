@@ -85,6 +85,17 @@ export default function EditDocumento() {
     setSidebarCollapsed(true)
   }
 
+  async function handleOpenHistoryFromCollapsedPanel() {
+    if (!documentId || !editorRef.current) return
+    try {
+      const history = await getDocumentHistory(documentId)
+      editorRef.current.refreshHistory(history)
+      setViewingHistory(true)
+    } catch (cause) {
+      setError(`No se pudo cargar el historial: ${cause.message}`)
+    }
+  }
+
   function handleReturnToDocuments() {
     setDocumentId(null)
     setSidebarCollapsed(false)
@@ -459,13 +470,28 @@ export default function EditDocumento() {
       <main className="app-shell" id="mainContent">
 
         {documentId && (
-          <button
-            type="button"
-            className="btn-regresar editor-collapsed-action"
-            onClick={handleReturnToDocuments}
-          >
-            <i className="snd__icono snd-return icono--24" aria-hidden="true"></i> Regresar
-          </button>
+          <div className="editor-top-bar">
+            <button
+              type="button"
+              className="btn-regresar editor-collapsed-action"
+              onClick={handleReturnToDocuments}
+            >
+              <i className="snd__icono snd-return icono--24" aria-hidden="true"></i> Regresar
+            </button>
+            <div className="editor-top-info">
+              <div className="brand-info">
+                <div className="brand-mark">{inicial}</div>
+                <div className="brand-copy">
+                  <strong>{activeDocument?.title}</strong>
+                  <span>{user?.nombre} · {user?.correo}</span>
+                </div>
+              </div>
+              <div className="editor-online-users">
+                <i className="snd__icono snd-user icono--24" aria-hidden="true"></i>
+                <span>{onlineUsers.length} en línea</span>
+              </div>
+            </div>
+          </div>
         )}
 
         {error && <div className="error-banner" role="alert">{error}</div>}
@@ -499,12 +525,15 @@ export default function EditDocumento() {
                     <button
                       type="button"
                       className="sidebar-toggle sidebar-toggle--expand"
-                      onClick={() => setSidebarCollapsed(false)}
-                      aria-label="Mostrar panel de colaboración"
-                      title="Mostrar panel de colaboración"
+                      onClick={handleOpenHistoryFromCollapsedPanel}
+                      aria-label="Mostrar historial de versiones"
+                      title="Mostrar historial de versiones"
                     >
                       <i className="snd__icono snd-folder--details icono--24" aria-hidden="true"></i>
                     </button>
+                    {/* Para volver a desplegar el aside de colaboración:
+                    onClick={() => setSidebarCollapsed(false)}
+                    */}
                   </aside>
                 )}
                 <div key={`editor-${documentId}`} className="onlyoffice-editor-shell">

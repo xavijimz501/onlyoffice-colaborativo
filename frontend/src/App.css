@@ -407,15 +407,47 @@
     object-fit: contain;
 }
 
+.editor-top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 12px 20px 0 30px;
+}
+
+.editor-top-info {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, .96);
+    box-shadow: 0 4px 14px rgba(36, 51, 75, .12);
+}
+
+.editor-online-users {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #384457;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.editor-online-users .snd__icono {
+    color: #218454;
+}
+
 .btn-regresar {
     border: none;
     background: transparent;
     color: #611232;
     font-size: 15px;
     cursor: pointer;
-    padding: 15px 0 0 30px;
-    /* arriba | derecha | abajo | izquierda */
-    align-self: flex-start;
+    padding: 0;
+    align-self: center;
     text-align: left;
     width: fit-content;
 }
