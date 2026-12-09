@@ -760,7 +760,7 @@ export default function EditDocumento() {
               <section className="sidebar-section document-list-section">
                 <h2>Acciones</h2>
                 <p className="empty-state sidebar-hint">
-                  Selecciona un archivo en la cuadrícula para editarlo, o crea o sube un documento nuevo.
+                  Escoge picandole a un archivo en la cuadrícula para editarlo, o crea o sube un documento nuevo.
                 </p>
                 <button className="toolbar-button primary new-document-button" onClick={handleCreateDocument} disabled={creating}>{creating ? 'Creando…' : 'Nuevo documento'}</button>
                 <input
