@@ -40,6 +40,7 @@ export default function EditDocumento() {
   const [audit, setAudit] = useState([])
   const [auditPage, setAuditPage] = useState(1)
   const [onlineUsers, setOnlineUsers] = useState([])
+  const [onlineUsersOpen, setOnlineUsersOpen] = useState(false)
   const [editorReady, setEditorReady] = useState(false)
   const [pendingSaveRequestId, setPendingSaveRequestId] = useState(null)
   const [viewingHistory, setViewingHistory] = useState(false)
@@ -58,6 +59,7 @@ export default function EditDocumento() {
   const pluginWindowRef = useRef(null)
   const pluginOriginRef = useRef('*')
   const pendingAcceptChangesRef = useRef(new Map())
+  const onlineUsersRef = useRef(null)
   const activeDocument = documents.find((document) => String(document.id) === String(documentId))
   const auditPageCount = Math.max(1, Math.ceil(audit.length / AUDIT_PAGE_SIZE))
   const visibleAudit = audit.slice((auditPage - 1) * AUDIT_PAGE_SIZE, auditPage * AUDIT_PAGE_SIZE)
@@ -88,7 +90,13 @@ export default function EditDocumento() {
     if (!documentId || !editorRef.current) return
     try {
       const history = await getDocumentHistory(documentId)
-      editorRef.current.refreshHistory(history)
+      // ONLYOFFICE no siempre selecciona la última revisión al abrir el modo
+      // histórico si se envía únicamente la lista. Indicamos explícitamente
+      // la versión actual para que sus cambios se carguen inmediatamente.
+      editorRef.current.refreshHistory({
+        ...history,
+        currentVersion: Number(history.currentVersion),
+      })
       setViewingHistory(true)
     } catch (cause) {
       setError(`No se pudo cargar el historial: ${cause.message}`)
@@ -106,6 +114,26 @@ export default function EditDocumento() {
     // visible en la vista inicial de documentos.
     setSidebarCollapsed(Boolean(documentId))
   }, [documentId])
+
+  useEffect(() => {
+    setOnlineUsersOpen(false)
+  }, [documentId])
+
+  useEffect(() => {
+    if (!onlineUsersOpen) return undefined
+    function handleOutsideClick(event) {
+      if (!onlineUsersRef.current?.contains(event.target)) setOnlineUsersOpen(false)
+    }
+    function handleEscape(event) {
+      if (event.key === 'Escape') setOnlineUsersOpen(false)
+    }
+    document.addEventListener('mousedown', handleOutsideClick)
+    document.addEventListener('keydown', handleEscape)
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick)
+      document.removeEventListener('keydown', handleEscape)
+    }
+  }, [onlineUsersOpen])
 
   useEffect(() => {
     let active = true
@@ -155,7 +183,10 @@ export default function EditDocumento() {
             onRequestHistory: async () => {
               try {
                 const history = await getDocumentHistory(documentId)
-                editor?.refreshHistory(history)
+                editor?.refreshHistory({
+                  ...history,
+                  currentVersion: Number(history.currentVersion),
+                })
                 setViewingHistory(true)
               } catch (cause) { setError(`No se pudo cargar el historial: ${cause.message}`) }
             },
@@ -494,9 +525,37 @@ export default function EditDocumento() {
                   <span>{user?.nombre} · {user?.correo}</span>
                 </div>
               </div>
-              <div className="editor-online-users">
-                <i className="snd__icono snd-user icono--24" aria-hidden="true"></i>
-                <span>{onlineUsers.length} en línea</span>
+              <div className="editor-online-users-wrapper" ref={onlineUsersRef}>
+                <button
+                  type="button"
+                  className="editor-online-users"
+                  aria-expanded={onlineUsersOpen}
+                  aria-controls="editor-online-users-tooltip"
+                  aria-label="Mostrar usuarios en línea"
+                  onClick={() => setOnlineUsersOpen((open) => !open)}
+                >
+                  <span className="online-dot" aria-hidden="true"></span>
+                  <i className="snd__icono snd-user icono--24" aria-hidden="true"></i>
+                  <span>{onlineUsers.length} en línea</span>
+                </button>
+                {onlineUsersOpen && (
+                  <div id="editor-online-users-tooltip" className="editor-online-users-tooltip" role="tooltip">
+                    <strong>Usuarios en línea</strong>
+                    {onlineUsers.length === 0 ? (
+                      <span className="editor-online-users-empty">No hay usuarios conectados.</span>
+                    ) : (
+                      <ul>
+                        {onlineUsers.map((onlineUser) => (
+                          <li key={onlineUser.idusuario}>
+                            <span className="presence-dot" aria-hidden="true"></span>
+                            <span>{onlineUser.nombre || onlineUser.correo || `Usuario ${onlineUser.idusuario}`}</span>
+                            {String(onlineUser.idusuario) === String(user.idusuario) && <small>(tú)</small>}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
           </div>

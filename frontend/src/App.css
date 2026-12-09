@@ -77,7 +77,7 @@
     height: 36px;
     border-radius: 10px;
     color: white;
-    background: #3157d5;
+    background: #a57f2c;
     font-weight: 700;
 
     align-items: center;
@@ -268,7 +268,7 @@
 
 .editor-collapsed-toolbar {
     position: absolute;
-    top: 15px;
+    top: 65px;
     right: 25px;
     z-index: 5;
     display: flex;
@@ -428,16 +428,94 @@
 }
 
 .editor-online-users {
+    position: relative;
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    color: #384457;
-    font-size: 13px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: #ecfdf5;
+    border: 1px solid #bbf7d0;
+    color: #166534;
+    font-size: 12px;
+    font-weight: 600;
     white-space: nowrap;
+    flex-shrink: 0;
+    cursor: pointer;
+    font: inherit;
 }
 
 .editor-online-users .snd__icono {
     color: #218454;
+}
+
+.editor-online-users-wrapper {
+    position: relative;
+}
+
+.editor-online-users-tooltip {
+    position: absolute;
+    z-index: 20;
+    top: calc(100% + 8px);
+    right: 0;
+    width: min(280px, 80vw);
+    padding: 12px 14px;
+    border: 1px solid #d9e2ec;
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 8px 24px rgba(36, 51, 75, .18);
+    color: #384457;
+    font-size: 13px;
+}
+
+.editor-online-users-tooltip::before {
+    content: '';
+    position: absolute;
+    top: -6px;
+    right: 22px;
+    width: 10px;
+    height: 10px;
+    border-top: 1px solid #d9e2ec;
+    border-left: 1px solid #d9e2ec;
+    background: #fff;
+    transform: rotate(45deg);
+}
+
+.editor-online-users-tooltip strong {
+    display: block;
+    margin-bottom: 8px;
+    color: #611232;
+}
+
+.editor-online-users-tooltip ul {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.editor-online-users-tooltip li {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.editor-online-users-tooltip li small {
+    color: #7b8494;
+}
+
+.editor-online-users-empty {
+    display: block;
+    color: #7b8494;
+}
+
+.online-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: #218454;
+    box-shadow: 0 0 0 3px rgba(33, 132, 84, 0.2);
 }
 
 .btn-regresar {
@@ -1196,6 +1274,7 @@
     color: #182230;
     display: -webkit-box;
     -webkit-line-clamp: 2;
+    line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
     word-break: break-word;
