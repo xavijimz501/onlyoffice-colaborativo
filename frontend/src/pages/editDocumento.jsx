@@ -569,8 +569,9 @@ export default function EditDocumento() {
             {documentId ? (
               <>
                 {sidebarCollapsed && (
-                  <aside className="editor-collapsed-toolbar" aria-label="Acciones del editor">
-                    <button
+                  // <aside className="editor-collapsed-toolbar" aria-label="Acciones del editor"></aside>
+                  <aside aria-label="Acciones del editor">
+                    {/* <button
                       type="button"
                       className="editor-collapsed-action editor-collapsed-action--save"
                       onClick={viewingHistory ? resumeEditing : handleSave}
@@ -579,7 +580,7 @@ export default function EditDocumento() {
                     >
                       <i className={`snd__icono ${viewingHistory ? 'snd-snd-document-edit' : 'snd-save'} icono--24`} aria-hidden="true"></i>
                       <span>{viewingHistory ? 'Seguir editando' : 'Guardar'}</span>
-                    </button>
+                    </button> */}
                     {/* <button
                       type="button"
                       className="editor-collapsed-action"
@@ -589,7 +590,7 @@ export default function EditDocumento() {
                       <i className="snd__icono snd-return icono--24" aria-hidden="true"></i>
                       <span>Regresar</span>
                     </button> */}
-                    <button
+                    {/* <button
                       type="button"
                       className="sidebar-toggle sidebar-toggle--expand"
                       onClick={handleOpenHistoryFromCollapsedPanel}
@@ -597,7 +598,7 @@ export default function EditDocumento() {
                       title="Mostrar historial de versiones"
                     >
                       <i className="snd__icono snd-folder--details icono--24" aria-hidden="true"></i>
-                    </button>
+                    </button> */}
                     {/* Para volver a desplegar el aside de colaboración:
                     onClick={() => setSidebarCollapsed(false)}
                     */}

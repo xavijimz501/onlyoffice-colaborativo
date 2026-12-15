@@ -51,6 +51,9 @@ function createEditorConfig(document, user) {
       },
 
       customization: {
+        // Fuerza el tema "Moderno claro" al iniciar el editor.
+        uiTheme: 'theme-light',
+
         review: {
           // Registro de cambios activado para el usuario.
           trackChanges: true,
@@ -59,7 +62,7 @@ function createEditorConfig(document, user) {
           reviewDisplay: 'markup',
 
           // Los globos se muestran al seleccionar los cambios.
-          hoverMode: false,
+          hoverMode: true,
 
           // Oculta el selector para evitar cambiar la visualización.
           hideReviewDisplay: true,
