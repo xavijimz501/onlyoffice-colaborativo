@@ -515,7 +515,7 @@ export default function EditDocumento() {
               className="btn-regresar editor-collapsed-action"
               onClick={handleReturnToDocuments}
             >
-              <i className="snd__icono snd-return icono--24" aria-hidden="true"></i> Regresar
+              <i className="snd__icono snd-return icono--24" aria-hidden="true"></i> Regresar a documentos disponibles
             </button>
             <div className="editor-top-info">
               <div className="brand-info">
@@ -760,9 +760,6 @@ export default function EditDocumento() {
             {!documentId ? (
               <section className="sidebar-section document-list-section">
                 <h2>Acciones</h2>
-                <p className="empty-state sidebar-hint">
-                  Selecciona un archivo en la cuadrícula para editarlo, o crea o sube un documento nuevo.
-                </p>
                 <button className="toolbar-button primary new-document-button" onClick={handleCreateDocument} disabled={creating}>{creating ? 'Creando…' : 'Nuevo documento'}</button>
                 <input
                   ref={uploadInputRef}
@@ -780,6 +777,9 @@ export default function EditDocumento() {
                 >
                   {uploading ? 'Subiendo…' : 'Subir documento'}
                 </button>
+                <p className="empty-state sidebar-hint">
+                  Selecciona un archivo en la cuadrícula para editarlo, o crea o sube un documento nuevo.
+                </p>
               </section>
             ) : (
               <>

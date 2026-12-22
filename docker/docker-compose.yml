@@ -10,12 +10,16 @@ services:
       JWT_ENABLED: "true"
       JWT_SECRET: ${ONLYOFFICE_JWT_SECRET:?Define ONLYOFFICE_JWT_SECRET en docker/.env}
       JWT_HEADER: "Authorization"
+      # Regenera el catálogo de fuentes al iniciar Document Server.
+      GENERATE_FONTS: "true"
     volumes:
       - onlyoffice_log:/var/log/onlyoffice
       - onlyoffice_data:/var/lib/onlyoffice
       - onlyoffice_lib:/var/www/onlyoffice/Data
       - onlyoffice_db:/var/lib/postgresql
       - ./plugins/accept-changes:/var/www/onlyoffice/documentserver/sdkjs-plugins/accept-changes
+      # Coloca aquí los archivos .ttf/.otf de Noto Sans y Patria.
+      - ./fonts:/usr/share/fonts/truetype/custom:ro
 
 volumes:
   onlyoffice_log:
