@@ -16,6 +16,14 @@ async function findByTitle(title) {
   return rows[0] || null;
 }
 
+async function updateTitle(id, title) {
+  const [result] = await pool.execute(
+    'UPDATE onlyoffice_documents SET title = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?',
+    [title, id],
+  );
+  return result.affectedRows > 0;
+}
+
 async function listDocuments() {
   const [rows] = await pool.execute(
     'SELECT id, title, file_type, current_version, updated_at FROM onlyoffice_documents ORDER BY updated_at DESC, id DESC',
@@ -217,5 +225,5 @@ function hasHistoryData(value) {
 module.exports = {
   findById, findByTitle, findByEditorKey, listDocuments, listAudit, listVersions,
   listHistoryVersions, findHistoryVersion, findPreviousHistoryVersion, findHistoryFile,
-  createDocument, recordVersion,
+  createDocument, updateTitle, recordVersion,
 };

@@ -31,6 +31,13 @@ export async function createDocument(title, fileType = 'docx') {
   return apiRequest('/api/documents', { method: 'POST', body: JSON.stringify({ title, fileType }) })
 }
 
+export async function renameDocument(documentId, title) {
+  return apiRequest(`/api/documents/${documentId}/title`, {
+    method: 'PATCH',
+    body: JSON.stringify({ title }),
+  })
+}
+
 export async function uploadDocument(file) {
   return apiRequest('/api/documents/upload', {
     method: 'POST',

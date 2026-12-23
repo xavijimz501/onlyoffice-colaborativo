@@ -396,8 +396,7 @@
     padding: 4px 12px;
     box-sizing: border-box;
     border-radius: 4px;
-    background: #f3f3f3;
-    /* #212121 */
+    /* background: #f3f3f3; */
     pointer-events: none;
 }
 
@@ -452,6 +451,20 @@
 
 .editor-online-users-wrapper {
     position: relative;
+}
+
+.rename-document-button {
+    margin-top: 4px;
+    border: 0;
+    background: transparent;
+    color: #611232;
+    cursor: pointer;
+    font-size: 15px;
+    text-decoration: underline;
+}
+
+.rename-document-button:hover {
+    color: #8a1d49;
 }
 
 .editor-online-users-tooltip {
@@ -529,21 +542,83 @@
     align-self: center;
     text-align: left;
     width: fit-content;
+    text-decoration: underline;
 }
 
 .parche-about {
     position: absolute;
-    top: 290px;
+    top: 285px;
     z-index: 4;
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 40px;
+    width: 39px;
     height: 40px;
     padding: 4px 12px;
-    background: #f3f3f3;
-    /*#212121*/
+    /* background: #f3f3f3; */
     pointer-events: none;
+}
+
+/* Colores sincronizados con los temas de interfaz de ONLYOFFICE. */
+
+/* Clasico claro */
+.onlyoffice-editor-shell[data-editor-theme='theme-classic-light'] .editor-frame-brand {
+    background: #446995;
+}
+
+.onlyoffice-editor-shell[data-editor-theme='theme-classic-light'] .parche-about {
+    background: #f1f1f1;
+}
+
+/* Moderno oscuro */
+.onlyoffice-editor-shell[data-editor-theme='theme-dark'] .editor-frame-brand {
+    background: #222222;
+}
+
+.onlyoffice-editor-shell[data-editor-theme='theme-dark'] .parche-about {
+    background: #222222;
+}
+
+/* Oscuro */
+.onlyoffice-editor-shell[data-editor-theme='theme-classic-dark'] .editor-frame-brand {
+    background: #2a2a2a;
+}
+
+.onlyoffice-editor-shell[data-editor-theme='theme-classic-dark'] .parche-about {
+    background: #404040;
+}
+
+/* Moderno claro */
+.onlyoffice-editor-shell[data-editor-theme='theme-modern-light'] .editor-frame-brand {
+    background: #f3f3f3;
+}
+
+.onlyoffice-editor-shell[data-editor-theme='theme-modern-light'] .parche-about {
+    background: #f3f3f3;
+}
+
+/* Claro */
+.onlyoffice-editor-shell[data-editor-theme='theme-light'] .editor-frame-brand {
+    background: #446995;
+}
+
+.onlyoffice-editor-shell[data-editor-theme='theme-light'] .parche-about {
+    background: #f7f7f7;
+}
+
+/* Contraste oscuro */
+.onlyoffice-editor-shell[data-editor-theme='theme-contrast-dark'] .editor-frame-brand {
+    background: #1e1e1e;
+}
+
+.onlyoffice-editor-shell[data-editor-theme='theme-contrast-dark'] .parche-about {
+    background: #2a2a2a;
+}
+
+/* Gris */
+.onlyoffice-editor-shell[data-editor-theme='theme-gray'] .editor-frame-brand,
+.onlyoffice-editor-shell[data-editor-theme='theme-gray'] .parche-about {
+    background: #f7f7f7;
 }
 
 #onlyoffice-editor {

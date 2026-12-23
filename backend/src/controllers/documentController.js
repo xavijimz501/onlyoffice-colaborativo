@@ -53,6 +53,21 @@ async function create(req, res, next) {
   }
 }
 
+async function rename(req, res, next) {
+  try {
+    const title = typeof req.body?.title === 'string' ? req.body.title.trim() : '';
+    const result = await documentService.renameDocument(req.params.id, title);
+    if (!result) return res.status(404).json({ error: 'DOCUMENT_NOT_FOUND' });
+    return res.json({ document: result });
+  } catch (error) {
+    if (['INVALID_DOCUMENT_TITLE', 'DUPLICATE_DOCUMENT_TITLE'].includes(error.code)) {
+      const status = error.code === 'DUPLICATE_DOCUMENT_TITLE' ? 409 : 400;
+      return res.status(status).json({ error: error.code, message: error.message });
+    }
+    return next(error);
+  }
+}
+
 async function upload(req, res, next) {
   try {
     const fileName = req.get('X-File-Name') || '';
@@ -127,4 +142,4 @@ async function historyFile(req, res, next) {
     return result.stream.pipe(res);
   } catch (error) { return next(error); }
 }
-module.exports = { list, editorConfig, content, versions, audit, create, upload, save, history, historyVersion, historyFile };
+module.exports = { list, editorConfig, content, versions, audit, create, rename, upload, save, history, historyVersion, historyFile };

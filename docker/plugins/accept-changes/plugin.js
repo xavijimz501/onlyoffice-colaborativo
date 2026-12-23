@@ -29,6 +29,31 @@
     });
   }
 
+  function signalThemeChanged(theme) {
+    var themeData = {};
+    if (theme && typeof theme === 'object') {
+      for (var key in theme) {
+        if (
+          Object.prototype.hasOwnProperty.call(theme, key)
+          && (typeof theme[key] === 'string' || typeof theme[key] === 'number')
+        ) {
+          themeData[key] = theme[key];
+        }
+      }
+    }
+    notifyTop({
+      type: 'onlyoffice-plugin:theme-changed',
+      theme: themeData,
+    });
+  }
+
+  window.Asc.plugin.onThemeChanged = function (theme) {
+    if (typeof window.Asc.plugin.onThemeChangedBase === 'function') {
+      window.Asc.plugin.onThemeChangedBase(theme);
+    }
+    signalThemeChanged(theme);
+  };
+
   window.Asc.plugin.init = function () {
     try {
       window.Asc.plugin.callCommand(

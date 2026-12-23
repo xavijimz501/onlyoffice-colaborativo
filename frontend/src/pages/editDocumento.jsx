@@ -6,7 +6,7 @@ import NavbarGobMX from '../components/navbar'
 import FooterGobMX from '../components/footer'
 import { SOCKET_PATH, SOCKET_URL } from '../services/api'
 import { getCurrentUser } from '../services/authService'
-import { createDocument, getDocumentAudit, getDocumentEditorConfig, getDocumentHistory, getDocumentHistoryVersion, getDocuments, getDocumentVersions, saveDocument, uploadDocument } from '../services/documentService'
+import { createDocument, getDocumentAudit, getDocumentEditorConfig, getDocumentHistory, getDocumentHistoryVersion, getDocuments, getDocumentVersions, renameDocument, saveDocument, uploadDocument } from '../services/documentService'
 import '../App.css'
 
 const AUDIT_PAGE_SIZE = 8
@@ -40,13 +40,18 @@ export default function EditDocumento() {
   const [audit, setAudit] = useState([])
   const [auditPage, setAuditPage] = useState(1)
   const [onlineUsers, setOnlineUsers] = useState([])
+  const [editorTheme, setEditorTheme] = useState('theme-light')
   const [onlineUsersOpen, setOnlineUsersOpen] = useState(false)
   const [editorReady, setEditorReady] = useState(false)
   const [pendingSaveRequestId, setPendingSaveRequestId] = useState(null)
   const [viewingHistory, setViewingHistory] = useState(false)
   const [editorSession, setEditorSession] = useState(0)
   const [showCreateModal, setShowCreateModal] = useState(false)
+  const [showRenameModal, setShowRenameModal] = useState(false)
   const [newDocTitle, setNewDocTitle] = useState('')
+  const [renameTitle, setRenameTitle] = useState('')
+  const [renameError, setRenameError] = useState('')
+  const [renaming, setRenaming] = useState(false)
   const [newDocType, setNewDocType] = useState('docx')
   const [createModalError, setCreateModalError] = useState('')
   const editorRef = useRef(null)
@@ -170,6 +175,7 @@ export default function EditDocumento() {
     async function initializeEditor() {
       try {
         const { documentServerUrl, config } = await getDocumentEditorConfig(documentId)
+        setEditorTheme(normalizeEditorTheme(config?.editorConfig?.customization?.uiTheme))
         await loadOnlyOfficeApi(documentServerUrl)
         if (cancelled) return
         editor = new window.DocsAPI.DocEditor('onlyoffice-editor', {
@@ -225,6 +231,10 @@ export default function EditDocumento() {
       if (data.type === 'onlyoffice-plugin:ready' && event.source) {
         pluginWindowRef.current = event.source
         pluginOriginRef.current = event.origin && event.origin !== 'null' ? event.origin : '*'
+        return
+      }
+      if (data.type === 'onlyoffice-plugin:theme-changed') {
+        setEditorTheme(normalizeEditorTheme(data.theme))
         return
       }
       if (data.type === 'onlyoffice-plugin:changes-accepted' && data.requestId) {
@@ -343,6 +353,52 @@ export default function EditDocumento() {
     setNewDocType('docx')
     setCreateModalError('')
     setShowCreateModal(true)
+  }
+
+  function handleOpenRenameModal() {
+    setRenameTitle(activeDocument?.title || '')
+    setRenameError('')
+    setShowRenameModal(true)
+  }
+
+  function handleCloseRenameModal() {
+    if (renaming) return
+    setShowRenameModal(false)
+    setRenameError('')
+  }
+
+  async function handleRenameDocumentSubmit(event) {
+    event.preventDefault()
+    const trimmedTitle = renameTitle.trim()
+    if (!trimmedTitle) {
+      setRenameError('Ingresa un nombre para el documento.')
+      return
+    }
+    if (trimmedTitle.length > 255) {
+      setRenameError('El nombre no puede exceder 255 caracteres.')
+      return
+    }
+    const existingDoc = documents.find(
+      (doc) => String(doc.id) !== String(documentId)
+        && String(doc.title || '').trim().toLowerCase() === trimmedTitle.toLowerCase(),
+    )
+    if (existingDoc) {
+      setRenameError(`Ya existe un documento llamado “${existingDoc.title}”. Usa un nombre diferente.`)
+      return
+    }
+    setRenaming(true)
+    setRenameError('')
+    try {
+      const result = await renameDocument(documentId, trimmedTitle)
+      const nextDocuments = await getDocuments()
+      setDocuments(nextDocuments)
+      setShowRenameModal(false)
+      setMessage(`Documento renombrado a “${result.document?.title || trimmedTitle}”.`)
+    } catch (cause) {
+      setRenameError(cause.message || 'No se pudo renombrar el documento.')
+    } finally {
+      setRenaming(false)
+    }
   }
 
   function handleCloseCreateModal() {
@@ -518,6 +574,9 @@ export default function EditDocumento() {
               <i className="snd__icono snd-return icono--24" aria-hidden="true"></i> Regresar a documentos disponibles
             </button>
             <div className="editor-top-info">
+              <button type="button" className="rename-document-button" onClick={handleOpenRenameModal} title="Renombrar documento">
+                Renombrar documento
+              </button>
               <div className="brand-info">
                 <div className="brand-mark">{inicial}</div>
                 <div className="brand-copy">
@@ -604,7 +663,7 @@ export default function EditDocumento() {
                     */}
                   </aside>
                 )}
-                <div key={`editor-${documentId}`} className="onlyoffice-editor-shell">
+                <div key={`editor-${documentId}`} className="onlyoffice-editor-shell" data-editor-theme={editorTheme}>
                   <div className="editor-frame-brand" aria-label="Gobierno de México">
                     {/* <img src={buenGobiernoLogo} alt="Buen Gobierno" /> */}
                   </div>
@@ -912,6 +971,38 @@ export default function EditDocumento() {
           </div>
         )}
 
+        {showRenameModal && (
+          <div className="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="rename-modal-title">
+            <form className="modal-container rename-doc-modal" onSubmit={handleRenameDocumentSubmit}>
+              <div className="modal-header">
+                <h3 id="rename-modal-title">Renombrar documento</h3>
+                <p>El nombre debe ser único entre los documentos disponibles.</p>
+              </div>
+              <div className="create-doc-field">
+                <label htmlFor="rename-doc-title-input">Nombre del documento</label>
+                <input
+                  id="rename-doc-title-input"
+                  type="text"
+                  className="create-doc-input"
+                  value={renameTitle}
+                  onChange={(event) => {
+                    setRenameTitle(event.target.value)
+                    if (renameError) setRenameError('')
+                  }}
+                  maxLength={255}
+                  autoFocus
+                  disabled={renaming}
+                />
+              </div>
+              {renameError && <div className="create-doc-error" role="alert">{renameError}</div>}
+              <div className="modal-actions">
+                <button type="button" className="modal-btn modal-btn-cancel" onClick={handleCloseRenameModal} disabled={renaming}>Cancelar</button>
+                <button type="submit" className="modal-btn modal-btn-create" disabled={renaming}>{renaming ? 'Guardando…' : 'Aceptar'}</button>
+              </div>
+            </form>
+          </div>
+        )}
+
         <FooterGobMX />
       </main>
     </div>
@@ -961,6 +1052,53 @@ function normalizeSearchText(value) {
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .trim()
+}
+
+function normalizeEditorTheme(theme) {
+  const supportedThemes = new Set([
+    'theme-light',
+    'theme-modern-light',
+    'theme-dark',
+    'theme-classic-light',
+    'theme-classic-dark',
+    'theme-contrast-dark',
+    'theme-gray',
+  ])
+  if (typeof theme === 'string' && supportedThemes.has(theme)) return theme
+
+  const allValues = theme && typeof theme === 'object'
+    ? Object.values(theme).map((item) => String(item || '').toLowerCase())
+    : []
+  const joined = typeof theme === 'string' ? theme.toLowerCase() : allValues.join(' ')
+
+  if (joined.includes('theme-contrast-dark') || joined.includes('contrast') || joined.includes('contraste')) {
+    return 'theme-contrast-dark'
+  }
+  if (joined.includes('theme-night') || joined.includes('theme-modern-dark') || ((joined.includes('modern') || joined.includes('moderno')) && (joined.includes('dark') || joined.includes('oscuro')))) {
+    return 'theme-dark'
+  }
+  if (joined.includes('theme-classic-dark') || joined.includes('theme-dark') || (joined.includes('classic') && joined.includes('dark'))) {
+    return 'theme-classic-dark'
+  }
+  if (joined.includes('theme-classic-light') || (joined.includes('classic') && joined.includes('light'))) {
+    return 'theme-classic-light'
+  }
+  if (
+    joined.includes('theme-white')
+    || joined.includes('theme-modern-light')
+    || joined.includes('theme-day')
+    || ((joined.includes('modern') || joined.includes('moderno')) && (joined.includes('light') || joined.includes('claro')))
+  ) {
+    return 'theme-modern-light'
+  }
+  if (joined.includes('theme-gray') || joined.includes('gray') || joined.includes('grey') || joined.includes('gris')) {
+    return 'theme-gray'
+  }
+
+  if (joined.includes('night')) return 'theme-dark'
+  if (joined.includes('dark') || joined.includes('oscuro')) return 'theme-classic-dark'
+  if (joined.includes('classic')) return 'theme-classic-light'
+  return 'theme-light'
 }
 
 function auditSignature(entries, versions) {

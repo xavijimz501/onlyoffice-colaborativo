@@ -5,6 +5,7 @@ const router = express.Router();
 router.post('/upload', requireAuth, express.raw({ type: 'application/octet-stream', limit: '25mb' }), controller.upload);
 router.post('/', requireAuth, controller.create);
 router.get('/', requireAuth, controller.list);
+router.patch('/:id/title', requireAuth, controller.rename);
 router.get('/:id/editor-config', requireAuth, controller.editorConfig);
 router.get('/:id/content', controller.content);
 router.get('/:id/versions', requireAuth, controller.versions);

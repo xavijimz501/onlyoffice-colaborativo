@@ -113,6 +113,25 @@ async function assertUniqueTitle(title) {
   }
 }
 
+async function renameDocument(id, title) {
+  const normalizedTitle = String(title || '').trim();
+  if (!normalizedTitle || normalizedTitle.length > 255) {
+    const error = new Error('El nombre debe tener entre 1 y 255 caracteres.');
+    error.code = 'INVALID_DOCUMENT_TITLE';
+    throw error;
+  }
+  const document = await documentRepository.findById(id);
+  if (!document) return null;
+  const existing = await documentRepository.findByTitle(normalizedTitle);
+  if (existing && String(existing.id) !== String(id)) {
+    const error = new Error(`Ya existe un documento llamado “${existing.title}”. Usa un nombre diferente.`);
+    error.code = 'DUPLICATE_DOCUMENT_TITLE';
+    throw error;
+  }
+  await documentRepository.updateTitle(id, normalizedTitle);
+  return { id: document.id, title: normalizedTitle };
+}
+
 async function createDocument(title, userId, fileType = 'docx') {
   const normalizedTitle = String(title || '').trim();
   await assertUniqueTitle(normalizedTitle);
@@ -210,5 +229,5 @@ async function requestSave(id, userId) {
 module.exports = {
   getDocuments, getEditorConfig, getDocumentStream, getVersions, getAudit,
   getHistory, getHistoryVersionData, getHistoryFile,
-  createDocument, uploadDocument, requestSave,
+  createDocument, renameDocument, uploadDocument, requestSave,
 };
