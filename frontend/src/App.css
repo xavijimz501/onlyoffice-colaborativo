@@ -392,7 +392,7 @@
     align-items: center;
     justify-content: center;
     width: 150px;
-    height: 30px;
+    height: 25px;
     padding: 4px 12px;
     box-sizing: border-box;
     border-radius: 4px;
@@ -619,6 +619,18 @@
 .onlyoffice-editor-shell[data-editor-theme='theme-gray'] .editor-frame-brand,
 .onlyoffice-editor-shell[data-editor-theme='theme-gray'] .parche-about {
     background: #f7f7f7;
+}
+
+/* Spreadsheet Editor (xlsx): Claro y Clasico claro */
+.onlyoffice-editor-shell[data-editor-type='xlsx'][data-editor-theme='theme-light'] .editor-frame-brand,
+.onlyoffice-editor-shell[data-editor-type='xlsx'][data-editor-theme='theme-classic-light'] .editor-frame-brand {
+    background: #3a8056;
+}
+
+/* Presentation Editor (pptx): Claro y Clasico claro */
+.onlyoffice-editor-shell[data-editor-type='pptx'][data-editor-theme='theme-light'] .editor-frame-brand,
+.onlyoffice-editor-shell[data-editor-type='pptx'][data-editor-theme='theme-classic-light'] .editor-frame-brand {
+    background: #b75b44;
 }
 
 #onlyoffice-editor {

@@ -58,9 +58,11 @@
     try {
       window.Asc.plugin.callCommand(
         function () {
-          var oDocument = Api.GetDocument();
-          if (oDocument && typeof oDocument.SetTrackRevisions === 'function') {
-            oDocument.SetTrackRevisions(true);
+          if (typeof Api !== 'undefined' && typeof Api.GetDocument === 'function') {
+            var oDocument = Api.GetDocument();
+            if (oDocument && typeof oDocument.SetTrackRevisions === 'function') {
+              oDocument.SetTrackRevisions(true);
+            }
           }
         },
         false,

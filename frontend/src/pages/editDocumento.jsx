@@ -663,7 +663,12 @@ export default function EditDocumento() {
                     */}
                   </aside>
                 )}
-                <div key={`editor-${documentId}`} className="onlyoffice-editor-shell" data-editor-theme={editorTheme}>
+                <div
+                  key={`editor-${documentId}`}
+                  className="onlyoffice-editor-shell"
+                  data-editor-theme={editorTheme}
+                  data-editor-type={resolveFileType(activeDocument?.file_type)}
+                >
                   <div className="editor-frame-brand" aria-label="Gobierno de México">
                     {/* <img src={buenGobiernoLogo} alt="Buen Gobierno" /> */}
                   </div>
